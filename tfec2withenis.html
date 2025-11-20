@@ -1,0 +1,277 @@
+<!-- This page is cached by the Hummingbird Performance plugin v3.3.4 - https://wordpress.org/plugins/hummingbird-performance/. --><!DOCTYPE html>
+<html dir="ltr" lang="ja"
+	prefix="og: https://ogp.me/ns#" >
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>【Terraform】複数nic(ENI)を持つEC2を構築する</title>
+	<meta name="description" content="Terraformを使って、複数NICをEC2に持たせてみました。色々つまずくところもあったので、記録しておきます。" />
+	<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+	    window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+	    gtag('js', new Date());
+
+	    gtag('confiTKS9L511D0');
+    </script>
+    <!-- article style -->
+    <link rel='stylesheet' id='write-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/style.css?ver=2.1.2' type='text/css' media='all' />
+    <link rel='stylesheet' id='write-style-ja-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/ja.css' type='text/css' media='all' />
+    <!-- navbar hamburger -->
+    <link rel='stylesheet' id='drawer-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/drawer.css?ver=3.2.2' type='text/css' media='screen and (max-width: 782px)' />
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery.js?ver=1.12.4-wp' id='jquery-core-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.4.1' id='jquery-migrate-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/iscroll.js?ver=5.2.0' id='iscroll-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/drawer.js?ver=3.2.2' id='drawer-js'></script>
+</head>
+
+
+<body class="post-template-default single single-post postid-1286 single-format-standard ja drawer header-side footer-side no-sidebar footer-0 has-avatars aa-prefix-royoz-">
+<div id="page" class="hfeed site">
+	<a class="skip-link screen-reader-text" href="#content">コンテンツへスキップ</a>
+
+	<header id="masthead" class="site-header">
+
+		<div class="site-top">
+			<div class="site-top-table">
+				<div class="site-branding">
+                    <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">技術ブログ BY おざき</a></div>
+					<div class="site-description">There is a genius in everyone of us.</div>
+				</div><!-- .site-branding -->
+
+								<nav id="site-navigation" class="main-navigation">
+					<button class="drawer-toggle drawer-hamburger">
+						<span class="screen-reader-text">メニュー</span>
+						<span class="drawer-hamburger-icon"></span>
+					</button>
+					<div class="drawer-nav">
+						<div class="drawer-content">
+							<div class="drawer-content-inner">
+							<div class="menu-menu1-container"><ul id="menu-menu1" class="menu"><li id="menu-item-659" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-659"><a href="http://www.royozaki.net">HOME</a></li>
+<li id="menu-item-646" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-646"><a href="https://www.royozaki.net/archives/category/career">Career</a></li>
+<li id="menu-item-1085" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent menu-item-1085"><a href="https://www.royozaki.net/archives/category/tech/aws">AWS</a></li>
+<li id="menu-item-1086" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1086"><a href="https://www.royozaki.net/archives/category/tech/wordpress">WordPress</a></li>
+<li id="menu-item-1087" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent menu-item-1087"><a href="https://www.royozaki.net/archives/category/tech/terraform-tech">TerraForm</a></li>
+<li id="menu-item-1034" class="menu-item menu-item-type-post_type menu-item-object-page current-post-parent menu-item-1034"><a href="https://www.royozaki.net/about-this-blog">About this blog</a></li>
+<li id="menu-item-1035" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-privacy-policy menu-item-1035"><a href="https://www.royozaki.net/privacy-policy">Privacy Policy</a></li>
+</ul></div>														<form role="search" method="get" class="search-form" action="https://www.royozaki.net/">
+				<label>
+					<span class="screen-reader-text">検索:</span>
+					<input type="search" class="search-field" placeholder="検索 &hellip;" value="" name="s" />
+				</label>
+				<input type="submit" class="search-submit" value="検索" />
+			</form>														</div><!-- .drawer-content-inner -->
+						</div><!-- .drawer-content -->
+					</div><!-- .drawer-nav -->
+				</nav><!-- #site-navigation -->
+							</div><!-- .site-top-table -->
+		</div><!-- .site-top -->
+
+		
+		
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content">
+
+
+<div id="primary" class="content-area">
+	<main id="main" class="site-main">
+
+	
+		
+<div class="post-full post-full-summary">
+	<article id="post-1286" class="post-1286 post type-post status-publish format-standard hentry category-aws category-tech category-terraform-tech tag-aws tag-terraform ja">
+		<header class="entry-header">
+			<div class="entry-float">
+									<div class="entry-meta">
+		<span class="posted-on">
+		<a href="https://www.royozaki.net/archives/1286" rel="bookmark"><time class="entry-date published updated" datetime="2021-11-10T06:26:37+09:00">2021年11月10日</time></a>		</span>
+	</div><!-- .entry-meta -->
+				</div><!-- .entry-float -->
+			<h1 class="entry-title">【Terraform】複数nic(ENI)を持つEC2を構築する</h1>
+		</header><!-- .entry-header -->
+		<div class="entry-content">
+			
+<p>とある案件でタイトル通りの構成が必要になり、構築サーバー数も膨大なのでTerraformでやろう！と思い色々試行錯誤してみました。</p>
+
+
+
+<p>いくつか、つまずいたポイントもあったので、併せて記載しておきます。</p>
+
+
+
+<pre class="wp-block-preformatted">$ terraform -version
+Terraform v0.13.1
++ provider registry.terraform.io/hashicorp/aws v3.64.2</pre>
+
+
+
+<p>下記がEC2、ENI、EIPの定義ymlです。</p>
+
+
+
+<pre class="wp-block-preformatted">resource "aws_network_interface" "ec22nic1" {
+  subnet_id       = aws_subnet.public1.id
+  private_ips     = ["10.60.0.11"]
+  security_groups = [aws_security_group.ec2pub.id]
+}
+
+resource "aws_network_interface" "ec22nic2" {
+  subnet_id       = aws_subnet.public2.id
+  private_ips     = ["10.200.0.11"]
+  security_groups = [aws_security_group.ec2pub.id]
+}
+
+resource "aws_instance" "ec22nic" {
+  ami           = "ami-0318ecd6d05daa212"
+  instance_type = "t2.micro"
+  key_name = aws_key_pair.ec22nic.id
+  network_interface {
+    network_interface_id = aws_network_interface.ec22nic1.id
+    device_index         = 0
+  }
+  network_interface {
+    network_interface_id = aws_network_interface.ec22nic2.id
+    device_index         = 1
+  }
+  tags = {
+    Name = "2nic-instance"
+  }
+}
+
+resource "aws_eip" "ec22nic" {
+  network_interface = aws_network_interface.ec22nic1.id
+  vpc        = true
+  depends_on = [aws_internet_gateway.main]
+}</pre>
+
+
+
+<p>引っ掛った点としては、以下でした。</p>
+
+
+
+<p><br>・aws_instanceより先にnetwork_interfaceが作られる必要がある（当然か）</p>
+
+
+
+<p>・割り当てられるnetwork_interfaceの数はEC2インスタンスタイプによって制限される</p>
+
+
+
+<p>・resource &#8220;aws_instance&#8221;に通常定義するvpc_security_group_idやsubnet_idは記述しない<br>（security groupはENIに紐づくのでaws_instanceでは定義しない、subnetはEC2に割り当てたENIが存在するsubnetに自動で配置される）</p>
+
+
+
+<p>・resource &#8220;aws_eip&#8221;では、instanceではなくnetwork_interfaceを指定する</p>
+
+
+
+<p></p>
+
+
+
+<p>なお、既にrunningのEC2にはnetwork_interfaceをattacheする方法の方が良いそうです。</p>
+
+
+
+<p></p>
+
+
+
+<p>こちらは構築後、EC2にSSHしてipアドレスを確認した結果です。</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container">
+<pre class="wp-block-preformatted">
+       __|  __|_  )
+       _|  (     /   Amazon Linux AMI
+      ___|\___|___|
+
+https://aws.amazon.com/amazon-linux-ami/2018.03-release-notes/
+[ec2-user@ip-10-60-0-11 ~]$ ip a
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 06:95:8d:2d:a1:4f brd ff:ff:ff:ff:ff:ff
+    inet 10.60.0.11/16 brd 10.60.255.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::495:8dff:fe2d:a14f/64 scope link 
+       valid_lft forever preferred_lft forever
+3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 06:36:35:b9:25:bf brd ff:ff:ff:ff:ff:ff
+    inet 10.200.0.11/16 brd 10.200.255.255 scope global eth1
+       valid_lft forever preferred_lft forever
+    inet6 fe80::436:35ff:feb9:25bf/64 scope link 
+       valid_lft forever preferred_lft forever</pre>
+</div></div>
+
+
+
+<p>期待通り複数ipアドレスを保持できています。</p>
+
+
+
+</div><!-- .entry-content -->
+
+			<footer class="entry-footer">
+		<div class="entry-footer-meta">
+			<div class="cat-links">
+				<a href="https://www.royozaki.net/archives/category/tech/aws" rel="category tag">AWS</a>, <a href="https://www.royozaki.net/archives/category/tech" rel="category tag">Tech</a>, <a href="https://www.royozaki.net/archives/category/tech/terraform-tech" rel="category tag">TerraForm</a>			</div>
+						<div class="tags-links">
+				<a href="https://www.royozaki.net/archives/tag/aws" rel="tag">aws</a>, <a href="https://www.royozaki.net/archives/tag/terraform" rel="tag">terraform</a>			</div>
+					</div>
+	</footer><!-- .entry-footer -->
+
+	
+	</article><!-- #post-## -->
+</div><!-- .post-full -->
+
+	<nav class="navigation post-navigation">
+		<h2 class="screen-reader-text">投稿ナビゲーション</h2>
+		<div class="nav-links">
+			<div class="nav-previous"><div class="post-nav-title">古い投稿</div><a href="https://www.royozaki.net/archives/1267" rel="prev">リモートワークに4Kモニターは良い</a></div><div class="nav-next"><div class="post-nav-title">新しい投稿</div><a href="https://www.royozaki.net/archives/1322" rel="next">【Skateboard】ベアリングがどうしても外れない</a></div>		</div><!-- .nav-links -->
+	</nav><!-- .post-navigation -->
+	
+
+		
+	
+	</main><!-- #main -->
+</div><!-- #primary -->
+
+
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+
+		
+		<div class="site-bottom">
+			<div class="site-bottom-table">
+				<nav id="footer-social-link" class="footer-social-link social-link">
+									<div class="menu-menu2-container"><ul id="menu-menu2" class="menu"><li id="menu-item-1052" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1052"><a href="https://twitter.com/OzakiRoy"><span class="screen-reader-text">Twitter</span></a></li>
+<li id="menu-item-1603" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1603"><a href="https://www.instagram.com/ryoya.ozaki/"><span class="screen-reader-text">instagram</span></a></li>
+<li id="menu-item-1053" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1053"><a href="https://www.facebook.com/ryoya.ozaki"><span class="screen-reader-text">facebook</span></a></li>
+</ul></div>								</nav><!-- #footer-social-link -->
+
+				<div class="site-info">
+					<div class="site-credit">
+						<p>©️　2022　Roy Ozaki </p>			
+					</div><!-- .site-credit -->
+				</div><!-- .site-info -->
+			</div><!-- .site-bottom-table -->
+		</div><!-- .site-bottom -->
+
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/functions.js?ver=20190226' id='write-functions-js'></script>
+</body>
+</html>

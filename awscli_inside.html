@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AWSコマンド(awscli)の内部の動きを簡単に調べたのでメモしておく。">
+    <meta name="keywords" content="awscli, aws, cli, aws-cli, awsコマンド, 内部, 構造, 通信, 動き, 仕組み, 解説, メモ">
+    <meta name="author" content="ROY OZAKI">
+    <title>AWSコマンドの内部の動き</title>
+    <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+    <meta property="og:title" content="AWSコマンドの内部の動き" />
+    <meta property="og:description" content="aws-cliがどのような通信をしているかをstraceで可視化して解説。環境やネットワーク要件のヒントに。" />
+    <meta property="og:image" content="https://tech.royozaki.net/tech/jp/awscli_inside_head.png" />
+    <meta property="og:url" content="https://tech.royozaki.net/tech/jp/awscli_inside.html" />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Google's supporting meta tags below -->
+    <meta name="description" content="AWSコマンド(awscli)の内部の動きを簡単に調べたのでメモしておく。" />
+    <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background: #333;
+            color: #fff;
+            padding: 1rem 0;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            padding: 2rem;
+        }
+        article {
+            background: #fff;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        article h2 {
+            margin-top: 0;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        footer {
+            text-align: center;
+            padding: 1rem 0;
+            background: #1a73e8;
+            margin-top: 2rem;
+        }
+        footer p {
+            margin: 0;
+            color: #ffffff;
+        }
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AWSコマンドの内部の動き</h1>
+    </header>
+    <main>
+        <article>
+            <div class="image-container">
+                <img src="./awscli_inside_head.png" alt="AWSコマンドの内部の動き">
+            </div>
+            <h2>はじめに</h2>
+            <p>
+                AWS CLI（awsコマンド）を普段何気なく使っているけれど、「このコマンドって内部でどこに通信してるの？」と気になったことはありませんか？  
+                実際に <code>strace</code> を使ってコマンドの動きを覗いてみると、意外とシンプルな構造で動いていることが分かります。
+            </p>
+        </article>
+
+        <article>
+            <h2>実験してみた</h2>
+            <p>
+                例えば、以下のようにして AWS CLI を実行し、その裏側を strace で観察してみました。
+            </p>
+            <pre><code>strace -f -e trace=network aws s3 ls</code></pre>
+            <p>すると、以下のような出力が確認できました：</p>
+            <pre><code>connect(4, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.254")}, 16) = 0
+sendmmsg(4, [...], 2, MSG_NOSIGNAL) = 2
+recvfrom(4, "...ap-northeast-1...", 2048, 0, ...) = 131</code></pre>
+            <p>
+                これは、AWS CLIがまず<strong>DNSを使って S3 エンドポイントの名前解決</strong>を行っている様子です。
+                この場合、<code>s3.ap-northeast-1.amazonaws.com</code> に対して Aレコードの問い合わせが送られ、IPアドレスが返ってきます。
+            </p>
+        </article>
+
+        <article>
+            <h2>どんな通信が行われているか？</h2>
+            <p>
+                名前解決後は、実際に HTTPS で AWS のエンドポイントと通信します。  
+                strace を続けて観察していると、以下のような HTTPS 接続が現れました：
+            </p>
+            <pre><code>connect(5, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr("52.219.x.x")}, 16) = 0</code></pre>
+            <p>
+                つまり、AWS CLI を使用する際の最低限の通信要件は次のようになります：
+            </p>
+            <ul>
+                <li>UDP/53 もしくは TCP/53（DNSクエリ）</li>
+                <li>TCP/443（HTTPS通信）</li>
+            </ul>
+            <p>
+                また、DNSサーバーは <code>/etc/resolv.conf</code> に記載されたものが使われており、プロキシ環境やVPC内のカスタムDNSを利用している場合はその設定に依存します。
+            </p>
+        </article>
+
+        <article>
+            <h2>まとめ</h2>
+            <p>
+                AWS CLI は非常にシンプルな構成で動いており、<strong>名前解決して HTTPS 通信するだけ</strong>という基本に忠実な作りになっています。
+                通信に失敗する場合は、まず DNS や HTTPS の通信経路が遮断されていないかを確認するのが第一歩です。
+            </p>
+            <p>
+                strace を使ってコマンドの内部を可視化すると、「なぜ失敗しているのか」や「どんな外部リソースに依存しているのか」が見えてくるので、トラブルシュートにも役立ちます。
+            </p>
+        </article>
+    </main>
+    <div>
+        <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+    </div>
+    <footer>
+        <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+    </footer>
+</body>
+</html>

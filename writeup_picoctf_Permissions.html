@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WriteUp: picoCTF 2023 - Permissions" />
+  <meta name="keywords" content="picoCTF, writeup, Permissions, 2023, CTF, セキュリティ">
+  <meta n人のe="author" content="ROY OZAKI">
+  <title>WriteUp: picoCTF 2023 - Permissions</title>
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="WriteUp: picoCTF 2023 - Permissions" />
+  <meta property="og:description" content="Medium, General Skills, vim" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/picoctf_permissions_top.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/writeup_picoctf_Permissions.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="WriteUp: picoCTF 2023 - Permissions" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+  <style>
+    body {
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      background-color: #0f111a;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .header-image {
+      width: 100%;
+     max-width: 1200px;
+      height: auto;
+      max-height: 400px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem;
+      background-color: #1a1c29;
+      border-left: 6px solid #ff9900;
+      box-shadow: 0 0 20px rgba(255, 153, 0, 0.2);
+    }
+
+    h1, h2 {
+      color: #ff9900;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.4em;
+      border-bottom: 1px dashed #ff9900;
+      padding-bottom: 0.2em;
+    }
+
+    p, ul {
+      font-size: 1em;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: #13141f;
+    }
+
+    th, td {
+      border: 1px solid #ff9900;
+      padding: 0.75em;
+    }
+
+    th {
+      background-color: #ff9900;
+      color: #000;
+    }
+
+    code, pre {
+      background: #111318;
+      color: #ff9900;
+      padding: 1em;
+      border-radius: 5px;
+      display: block;
+      overflow-x: auto;
+      font-size: 0.95em;
+      margin-top: 1em;
+    }
+
+    .note {
+      background-color: #20252e;
+      border-left: 5px solid #ffeb3b;
+      padding: 1em;
+      margin: 1.5em 0;
+      color: #fff9c4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./picoctf_permissions_top.png" alt="WriteUp: picoCTF 2023 - Permissions" class="header-image" />
+  </header>
+  <main>
+    <h1>WriteUp: picoCTF 2023 - Permissions</h1>
+
+    <h2>はじめに</h2>
+    <p>こんにちは。CTF初心者のロイといいます。<br>
+    今回はpicoCTFのPermissions（Medium, General Skills）を解いたので、WriteUpを残しておきます。<br>
+    解法だけでなく、なるべく思考の過程を残したいと思っていますので、ご参考になれば幸いです。</p>
+
+    <h2>問題概要</h2>
+    <p>Descriptionによると「rootファイルを読めるかな？」といった感じです。</p>
+    <p>challenge instanceを起動すると、sshコマンドとパスワードが表示されます。<br>
+    <p>sshで接続しますが、いたって普通。</p>
+    <image src="./picoctf_permissions_ssh.png" alt="picoCTF Permissions SSH" class="header-image" />
+    <p>picoplayerユーザーです。</p>
+
+    <h2>どうやってroot権限を取るか</h2>
+    <p>root権限といえば、sudoですね。</p>
+    <p>sudo -l でsudoの設定を確認してみます。</p>
+    <image src="./picoctf_permissions_sudo.png" alt="picoCTF Permissions sudo" class="header-image" />
+    <p>viはsudoで使えるみたいですね。</p>
+    <p>ここから「sudo vi root権限」とかで、ググりました。</p>
+
+    <h2>viのコマンドモードでshellを実行できるらしい</h2>
+    <p>viのコマンドモードでshellを起動したら、root権限のshellが起動されるから、そこから好きなコマンド打てるらしい。</p>
+    <p>こえ～よ～</p>
+    <p>ちょっとやってみるよ。</p>
+    <image src="./picoctf_permissions_vi.png" alt="picoCTF Permissions vi" class="header-image" />
+    <p>無事、root権限のshellが起動されました。</p>
+
+    <h2>flagをまさぐる～</h2>
+    <p>root権限のshellが起動したので、flagをまさぐります。</p>
+    <p>問題の概要でもrootファイルって言ってたので、/rootをlsしてみます。</p>
+    <image src="./picoctf_permissions_root.png" alt="picoCTF Permissions root" class="header-image" />
+    <p>.flag.txt がありますね～</p>
+    <image src="./picoctf_permissions_flag.png" alt="picoCTF Permissions flag" class="header-image" />
+    <p>無事flagをゲットしました！</p>
+   
+    <h2>参考資料</h2>
+    <p>本当は怖いsudoコマンド：<a href="https://jpn.nec.com/cybersecurity/blog/201023/index.html" target="_blank" rel="noopener noreferrer">https://jpn.nec.com/cybersecurity/blog/201023/index.html</a></p>
+  </main>
+  <div>
+    <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+</body>
+</html>

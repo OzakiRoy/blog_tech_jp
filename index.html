@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECH BLOG BY OZAKI</title>
+    <!-- Google's supporting meta tags below -->
+	<meta name="description" content="インフラエンジニアの技術ブログ。毎日勉強はしてます。アウトプットさせてください。" />
+	<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+	    window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+	    gtag('js', new Date());
+
+	    gtag('confiTKS9L511D0');
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+        }
+        header {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 1rem 0;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            padding: 2rem;
+        }
+        h3 {
+            color: #00ff00;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        ul ul {
+            margin-left: 20px;
+        }
+        li {
+            margin-bottom: 10px;
+        }
+        a {
+            color: #00ff00;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        footer {
+            text-align: center;
+            padding: 1rem 0;
+            background: #1a1a1a;
+            margin-top: 2rem;
+        }
+        footer p {
+            margin: 0;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>TECH BLOG BY OZAKI</h1>
+    </header>
+    <main>
+        <div>
+            <h3 id="hello-message"></h3>
+            <p><a href="https://x.com/OzakiRoy" target="_blank" rel="noopener noreferrer">@OzakiRoy</a></p>
+            <ul>
+                <li>&#128515;WriteUP - CTF&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/walkthrough_HTB_GettingStarted_KnowledgeCheck.html">Walk-through: HackTheBox - Getting Started Knowledge Check</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/writeup_HTB_Vaccine.html">WriteUp: HackTheBox - Vaccine</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/writeup_picoctf_Trickster.html">WriteUp: picoCTF 2024 - Trickster</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/writeup_picoctf_SOAP.html">WriteUp: picoCTF 2023 - SOAP</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/writeup_picoctf_MoreSQLi.html">WriteUp: picoCTF 2023 - More SQLi</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/writeup_picoctf_Permissions.html">WriteUp: picoCTF 2023 - Permissions</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/writeup_picoctf_MostCookies.html">WriteUp: picoCTF 2021 - Most Cookies</a></li>
+                </ul>
+                <li>&#128515;AWS&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/mgrtwpec2toCFS3.html">Wordpress on EC2からCloudFront+S3に移行した話</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/tfspcfysizebs.html">TerraformでEC2のEBSサイズを変更する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/crssaccntacces.html">クロスアカウントアクセスの概要を把握する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/tfec2withenis.html">Terraformで複数NICをもつEC2を構築する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/tfec2backup.html">TerraformでEC2にAWS Backupを設定する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/awsdhcpoptionsetdns.html">DHCPオプションセットに指定のDNSサーバーを設定する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/awslambda-createtable.html">AWS lambdaでルートテーブルを作成する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/awscli-use.html">AWS CLIでルートテーブルを参照してみる</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/awscli_inside.html">AWSコマンドの内部の動き</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/aws_sg_protcols.html">AWSセキュリティグループの“HTTPプロトコル”は実体何？</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/aws_cwlogs_firehose_s3_gz.html">Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/aws_cli_describe-alarms.html">describe-alarmsは100件以上取得できるから安心して！</a></li>
+                </ul>
+                <li>&#128515;Linux&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/linxsvrinvgtcmd.html">サーバー調査コマンド集</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/sslupdtnginxselinux.html">SSL配置してNginx再起動したらSELinuxにヤられた話</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/overviewfilesystem.html">外付けメディアを使う最低限の知識</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/alma8_wifi_setting.html">Almalinux8.9ミニマルインストール後のwifi設定</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/alma9_basic_setting.html">Almalinux9の基本設定</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/Linux_Performance_Analysis.html">60秒で終わるLinuxパフォーマンス分析</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/installgitlab.html">ubuntu 22.04サーバーにGitLab CEをインストールする方法</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/gitlab_memoryproblem.html">Gitlab CEのメモリ食いすぎ問題</a></li>
+                </ul>
+                <li>&#128515;Windows&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/wingpopowermanage.html">GPOで電源管理する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/winlhaplusnotwork.html">Lhaplusのパスワード付き圧縮が動かない？</a></li>
+                </ul>
+                <li>&#128515;Python&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/venvwgithub.html">仮想環境を構築する with GitHub</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/websvr1second.html">一瞬でWebサーバーを構築する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/rmveloflistwoerr.html">リスト内に該当の値がなくてもエラーで後続処理を止めない</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/pythonmailcheck.html">IMAPメールを条件でフィルタして受信する</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/easyscraping.html">超簡単スクレイピング</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/python3_sort_sorted.html">sort()とsorted(List)の違い</a></li>
+                </ul>
+                <li>&#128515;Network&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/tagvlan_packet.html">RTX1200にタグvlanを設定してWiresharkでパケット解析</a></li>
+                    <li><a href="https://tech.royozaki.net/tech/jp/fortigate_network_cmd.html">Fortigate CLIのネットワーク系コマンドのメモ</a></li>
+                </ul>
+                <li>&#128515;Misc&#128515;</li>
+                <ul>
+                    <li><a href="https://tech.royozaki.net/tech/jp/redirect_syntax_guide.html">リダイレクト構文の比較 - Windows vs Linux</a></li>
+                </ul>
+            </ul>
+        </div>
+        <div>
+            <h2><a href="https://tech.royozaki.net/tech/">- English page</a></h2>
+        </div>
+    </main>
+
+    <script>
+        //今日の日付データを変数hidukeに格納
+        var hiduke=new Date(); 
+        
+        //年・月・日・曜日を取得する
+        var year = hiduke.getFullYear();
+        var month = hiduke.getMonth()+1;
+        var week = hiduke.getDay();
+        var day = hiduke.getDate();
+        var comment = "";
+
+        if (month == 12 && day < 25) {
+            comment = "クリスマスまであと" + (25 - day) + "日です。";
+        } else if (month == 12 && day == 25) {
+            comment = "Merry Christmas!";
+        } else if (month == 12 && day > 25) {
+            comment = "お正月まであと" + (32 - day) + "日です。";
+        } else if (month == 1 && day ==1) {
+            comment == "Happy New Year!";
+        } else {
+            comment = "今日も楽しくがんばりましょう。";
+        }
+        
+        document.getElementById("hello-message").innerHTML = year + "/" + month + "/" + day + "<br>" + comment + "</span>";
+    </script>
+
+    <footer>
+        <p>&copy; 2025 TECH BLOG BY OZAKI</p>
+    </footer>
+    <style>
+        body {
+            font-family: 'Roboto', 'Share Tech Mono', 'Fira Mono', monospace;
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+            color: #39ff14;
+            min-height: 100vh;
+            letter-spacing: 0.03em;
+            box-shadow: 0 0 40px #00ffea33 inset;
+        }
+        header {
+            background: linear-gradient(90deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #39ff14;
+            padding: 2rem 0 1rem 0;
+            text-align: center;
+            border-bottom: 2px solid #39ff14;
+            box-shadow: 0 2px 12px #00ffea44;
+            text-shadow: 0 0 8px #39ff14, 0 0 2px #fff;
+        }
+        header h1 {
+            margin: 0;
+            font-family: 'Share Tech Mono', 'Roboto', monospace;
+            font-size: 2.5rem;
+            letter-spacing: 0.1em;
+        }
+        main {
+            padding: 2.5rem 2rem 2rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(20, 20, 40, 0.85);
+            border-radius: 18px;
+            box-shadow: 0 0 32px #00ffea33, 0 0 0 2px #39ff14 inset;
+            margin-top: 2rem;
+        }
+        h2, h3 {
+            color: #00fff7;
+            text-shadow: 0 0 8px #00fff7, 0 0 2px #fff;
+            font-family: 'Share Tech Mono', 'Roboto', monospace;
+        }
+        h2 a {
+            color: #00fff7;
+            border-bottom: 1px dashed #00fff7;
+            transition: color 0.2s, border 0.2s;
+        }
+        h2 a:hover {
+            color: #39ff14;
+            border-bottom: 1px solid #39ff14;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        ul ul {
+            margin-left: 24px;
+            border-left: 2px solid #00fff7;
+            padding-left: 16px;
+        }
+        li {
+            margin-bottom: 10px;
+            font-size: 1.08rem;
+            position: relative;
+        }
+        li::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #39ff14 0%, #00fff7 100%);
+            border-radius: 50%;
+            margin-right: 10px;
+            vertical-align: middle;
+            box-shadow: 0 0 8px #00fff7;
+        }
+        li > ul > li::before {
+            background: linear-gradient(135deg, #00fff7 0%, #39ff14 100%);
+        }
+        a {
+            color: #39ff14;
+            text-decoration: none;
+            font-family: 'Share Tech Mono', 'Roboto', monospace;
+            transition: color 0.2s, text-shadow 0.2s;
+            text-shadow: 0 0 4px #39ff14;
+        }
+        a:hover {
+            color: #00fff7;
+            text-shadow: 0 0 8px #00fff7, 0 0 2px #fff;
+            text-decoration: underline wavy #00fff7;
+        }
+        #hello-message {
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: #fff;
+            text-shadow: 0 0 8px #00fff7, 0 0 2px #fff;
+            font-family: 'Share Tech Mono', 'Roboto', monospace;
+        }
+        p {
+            color: #00fff7;
+            font-family: 'Share Tech Mono', 'Roboto', monospace;
+        }
+        footer {
+            text-align: center;
+            padding: 1.2rem 0;
+            background: linear-gradient(90deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin-top: 2.5rem;
+            border-top: 2px solid #39ff14;
+            box-shadow: 0 -2px 12px #00ffea44;
+        }
+        footer p {
+            margin: 0;
+            color: #39ff14;
+            font-family: 'Share Tech Mono', 'Roboto', monospace;
+            text-shadow: 0 0 8px #39ff14, 0 0 2px #fff;
+        }
+        @media (max-width: 700px) {
+            main {
+                padding: 1.2rem 0.5rem;
+                margin-top: 1rem;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</body>
+</html>

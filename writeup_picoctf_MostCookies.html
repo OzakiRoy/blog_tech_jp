@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WriteUp: picoCTF 2023 - More SQLi" />
+  <meta name="keywords" content="picoCTF, writeup, SOAP, 2023, CTF, セキュリティ">
+  <meta n人のe="author" content="ROY OZAKI">
+  <title>WriteUp: picoCTF 2023 - More SQLi</title>
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="WriteUp: picoCTF 2021 - Most Cookies" />
+  <meta property="og:description" content="Medium, Web Exploitation, flask, cookies" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/picoctf_mostcookies_top.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/writeup_picoctf_MostCookies.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="WriteUp: picoCTF 2021 - Most Cookies" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+  <style>
+    body {
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      background-color: #0f111a;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .header-image {
+      width: 100%;
+     max-width: 1200px;
+      height: auto;
+      max-height: 400px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem;
+      background-color: #1a1c29;
+      border-left: 6px solid #ff9900;
+      box-shadow: 0 0 20px rgba(255, 153, 0, 0.2);
+    }
+
+    h1, h2 {
+      color: #ff9900;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.4em;
+      border-bottom: 1px dashed #ff9900;
+      padding-bottom: 0.2em;
+    }
+
+    p, ul {
+      font-size: 1em;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: #13141f;
+    }
+
+    th, td {
+      border: 1px solid #ff9900;
+      padding: 0.75em;
+    }
+
+    th {
+      background-color: #ff9900;
+      color: #000;
+    }
+
+    code, pre {
+      background: #111318;
+      color: #ff9900;
+      padding: 1em;
+      border-radius: 5px;
+      display: block;
+      overflow-x: auto;
+      font-size: 0.95em;
+      margin-top: 1em;
+    }
+
+    .note {
+      background-color: #20252e;
+      border-left: 5px solid #ffeb3b;
+      padding: 1em;
+      margin: 1.5em 0;
+      color: #fff9c4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./picoctf_mostcookies_top.png" alt="picoCTF 2021 - Most Cookies" class="header-image" />
+  </header>
+  <main>
+    <h1>WriteUp: picoCTF 2021 - Most Cookies</h1>
+
+    <h2>はじめに</h2>
+    <p>こんにちは。CTF初心者のロイといいます。<br>
+    今回はpicoCTFのMost Cookies（Medium, Web Exploitation）を解いたので、WriteUpを残しておきます。<br>
+    解法だけでなく、なるべく思考の過程を残したいと思っていますので、ご参考になれば幸いです。</p>
+
+    <h2>問題概要</h2>
+    <p>Descriptionによると「私の暗号化は完璧だ！FlaskのセッションCookiesは完全に安全なはずだ！」といった感じです。</p>
+    <p>server.pyというpythonコードファイルと、mecury.picoctf.netのURLが記載されてますね。<br>
+      リンクをブラウザで開いてみると、こんな感じです。</p>
+    <img src="./picoctf_mostcookies.png" alt="picoCTF MostCookies" class="header-image" />
+    <p>pythonファイルも開いてみてみましょう。</p>
+    <p>冒頭部分しか載せませんが、flaskを使っていますね。</p>
+    <img src="./picoctf_mostcookies_flask01.png" alt="picoCTF MostCookies flask01" class="header-image" />
+    <p>また、flag_value変数にflagファイルの内容を入れています。</p>
+
+    <h2>flaskアプリの動きを調べる</h2>
+    <p>まずはGUIからなんか入れてボタンを押そうかと思いましたが、今回に関してはpythonファイルがあるので、そちらでflaskアプリの構造を調べた方が、flaskアプリの動きを掴みやすいと思いました。</p>
+    <p>server.pyの中身をみると、/, /search, /reset, /display の4つのルートがあるようです。</p>
+    <p>先ほど見つけたflag_value変数を検索すると、/displayルートで、flag関数が実行され、check変数が"admin"であるときに、flag.htmlがレンダリングされる動きなのがわかりました。</p>
+    <img src="./picoctf_mostcookies_flask02.png" alt="picoCTF MostCookies flask02" class="header-image" />
+    <p>で、check変数 = session変数の鍵"very_auth"であると。</p>
+    <p>つまり、session変数の鍵"very_auth"が "admin" であれば、flagが取れそうということになります。</p>
+    <p>そして、session["very_auth"]はどこで組み立てられているのか、コードを見てみます。</p>
+    <p>すると、/searchルートで、POSTリクエストを受け取ったときに、session["very_auth"]が組み立てられているようです。</p>
+    <img src="./picoctf_mostcookies_flask03.png" alt="picoCTF MostCookies flask03" class="header-image" />
+    <p>そうすると、入力フォームに"admin"を入れればflagゲットか？と思いましたが、ifの条件に and request.form["name"] in cookie_names: とあります。</p>
+    <p>cookie_namesの中を見てみましたが、"admin"の文字は存在せず。。。</p>
+    <img src="./picoctf_mostcookies_flask04.png" alt="picoCTF MostCookies flask04" class="header-image" />
+    <p>つまり、普通にGUIからflagは取れない（どこかでsession["very_auth"]を"admin"にする必要がある）ことがわかりました。</p>
+
+    <h2>セッションCookieってどんな値なのかな？</h2>
+    <p>ブラウザの開発者ツールを使って、セッションCookieを変更して/displayにリクエストを投げれないか？と思いました。</p>
+    <p>一旦、/displayにアクセスしてセッションCookieにどんな値が入るか確認します。</p>
+    <img src="./picoctf_mostcookies_session.png" alt="picoCTF MostCookies session" class="header-image" />
+    <p>本来であれば、/searchでsession["very_auth"]が組み立てますが、それをスキップしたので、どんな値になってるでしょうか。</p>
+    <p>セッションCookieの値は、"eyJ2ZXJ5X2F1dGgiOiJibGFuayJ9.aCRJkw.duMd182gzaVzvai7egxfkd8Bw7I" でした。</p>
+    <p>これをデコードしてみると、<code>{"very_auth":"blank"}h$In1|W;ڋ; </code>という内容でした。</p>
+    <p>ここでflaskのセッションCookieについてお勉強しました。<br>
+      参考にさせて頂いたリンクは末尾に記載しておきます。</p>
+    <p>flaskのセッションCookieはドット区切りで3部構成になっています。</p>
+    <code>eyJ2ZXJ5X2F1dGgiOiJibGFuayJ9.aCRJkw.duMd182gzaVzvai7egxfkd8Bw7I</code>
+    <p>「ペイロード」.「タイムスタンプ」.「署名」 という構成になっています。</p>
+    <p>1つ目の「ペイロード」とは、base64エンコードされたJSON形式のデータです。<br>
+      （今回の例の"eyJ2ZXJ5X2F1dGgiOiJibGFuayJ9"は{"very_auth":"blank"}をbase64エンコードしたもの）</p>
+    <p>2つ目は「タイムスタンプ」とのこと。<br>
+    3つ目の「署名」は、「ペイロード.タイムスタンプ」のbase64をSECRET_KEYで署名した値とのことでした。</p>
+    <p>おや？SECRET_KEYって、server.pyの中にいませんでしたっけ？</p>
+    <image src="./picoctf_mostcookies_flask05.png" alt="picoCTF MostCookies flask05" class="header-image" />
+    <p>いました。ランダムでcookie_namesから選ばれるようですね。</p>
+
+    <h2>セッションCookieを作る</h2>
+    <p>セッションCookieを作る方法はみえてきましたが、具体的にどうするか。</p>
+    <p>flask-unsignというflaskセッションの解析ツールがあるので、そちらをインストールします。</p>
+    <pre><code>$ pip install flask-unsign</code></pre>
+    <p>まずは、このflask-unsignを使ってセッションCookieを生成してみましょう。</p>
+    <pre><code>$ flask-unsign --sign --cookie '{"very_auth":"admin"}' --secret "snickerdoodle"
+eyJ2ZXJ5X2F1dGgiOiJhZG1pbiJ9.aCSPlw.NC2omXyLDtH39rnTKE4eqd-GOhE
+    </code></pre>
+    <p>ドット区切りのセッションCookieが生成されました。</p>
+
+    <h2>SECRET_KEYが当たるまで投げまくる</h2>
+    <p>先ほど見たように、cookie_namesリストの中の文字列をランダムでSECRET_KEYとして使っているみたいなので、当たるまでリクエストを投げ続けたいと思います。</p>
+    <p>今回は下記スクリプトを書いて投げまくりました。別に手動でも全然いい。</p>
+    <image src="./picoctf_mostcookies_code.png" alt="picoCTF MostCookies code" class="header-image" />
+    <p>そして、結果がこちらです！</p>
+    <img src="./picoctf_mostcookies_flag.png" alt="picoCTF MostCookies flag" class="header-image" />
+    <p>無事flagをゲットしました！</p>
+
+    <h2>参考資料</h2>
+    <p>flaskのセッションCookieについて：<a href="https://qiita.com/juno_rmks/items/a707228a0682f529298d" target="_blank" rel="noopener noreferrer">https://qiita.com/juno_rmks/items/a707228a0682f529298d</a></p>
+  </main>
+  <div>
+    <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+</body>
+</html>

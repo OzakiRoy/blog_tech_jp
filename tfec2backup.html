@@ -1,0 +1,293 @@
+<!-- This page is cached by the Hummingbird Performance plugin v3.3.4 - https://wordpress.org/plugins/hummingbird-performance/. --><!DOCTYPE html>
+<html dir="ltr" lang="ja"
+	prefix="og: https://ogp.me/ns#" >
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>【Terraform】EC2のバックアップをAWS Backupで取る</title>
+	  <meta name="description" content="タイトル通り、Terraformで構築済みのEC2インスタンスにAWS Backupを設定してみました。IAMロールあたりがちょっと時間かかりましたが、結構簡単にバックアップ設定できますね。" />
+	  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+	    window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+	    gtag('js', new Date());
+
+	    gtag('confiTKS9L511D0');
+    </script>
+    <!-- article style -->
+    <link rel='stylesheet' id='write-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/style.css?ver=2.1.2' type='text/css' media='all' />
+    <link rel='stylesheet' id='write-style-ja-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/ja.css' type='text/css' media='all' />
+    <!-- navbar hamburger -->
+    <link rel='stylesheet' id='drawer-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/drawer.css?ver=3.2.2' type='text/css' media='screen and (max-width: 782px)' />
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery.js?ver=1.12.4-wp' id='jquery-core-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.4.1' id='jquery-migrate-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/iscroll.js?ver=5.2.0' id='iscroll-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/drawer.js?ver=3.2.2' id='drawer-js'></script>
+</head>
+
+<body class="post-template-default single single-post postid-1188 single-format-standard ja drawer header-side footer-side no-sidebar footer-0 has-avatars aa-prefix-royoz-">
+<div id="page" class="hfeed site">
+	<a class="skip-link screen-reader-text" href="#content">コンテンツへスキップ</a>
+
+	<header id="masthead" class="site-header">
+
+		<div class="site-top">
+			<div class="site-top-table">
+				<div class="site-branding">
+          <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">技術ブログ BY おざき</a></div>
+					<div class="site-description">There is a genius in everyone of us.</div>
+				</div><!-- .site-branding -->
+
+								<nav id="site-navigation" class="main-navigation">
+					<button class="drawer-toggle drawer-hamburger">
+						<span class="screen-reader-text">メニュー</span>
+						<span class="drawer-hamburger-icon"></span>
+					</button>
+					<div class="drawer-nav">
+						<div class="drawer-content">
+							<div class="drawer-content-inner">
+							<div class="menu-menu1-container"><ul id="menu-menu1" class="menu"><li id="menu-item-659" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-659"><a href="https://tech.royozaki.net/tech/jp/">HOME</a></li>
+<li id="menu-item-646" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-646"><a href="https://www.royozaki.net/archives/category/career">Career</a></li>
+<li id="menu-item-1085" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent menu-item-1085"><a href="https://www.royozaki.net/archives/category/tech/aws">AWS</a></li>
+<li id="menu-item-1086" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1086"><a href="https://www.royozaki.net/archives/category/tech/wordpress">WordPress</a></li>
+<li id="menu-item-1087" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent menu-item-1087"><a href="https://www.royozaki.net/archives/category/tech/terraform-tech">TerraForm</a></li>
+<li id="menu-item-1034" class="menu-item menu-item-type-post_type menu-item-object-page current-post-parent menu-item-1034"><a href="https://www.royozaki.net/about-this-blog">About this blog</a></li>
+<li id="menu-item-1035" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-privacy-policy menu-item-1035"><a href="https://www.royozaki.net/privacy-policy">Privacy Policy</a></li>
+</ul></div>														<form role="search" method="get" class="search-form" action="https://www.royozaki.net/">
+				<label>
+					<span class="screen-reader-text">検索:</span>
+					<input type="search" class="search-field" placeholder="検索 &hellip;" value="" name="s" />
+				</label>
+				<input type="submit" class="search-submit" value="検索" />
+			</form>														</div><!-- .drawer-content-inner -->
+						</div><!-- .drawer-content -->
+					</div><!-- .drawer-nav -->
+				</nav><!-- #site-navigation -->
+							</div><!-- .site-top-table -->
+		</div><!-- .site-top -->
+
+		
+		
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content">
+
+
+<div id="primary" class="content-area">
+	<main id="main" class="site-main">
+
+	
+		
+<div class="post-full post-full-summary">
+	<article id="post-1188" class="post-1188 post type-post status-publish format-standard hentry category-aws category-tech category-terraform-tech tag-aws tag-terraform ja">
+		<header class="entry-header">
+			<div class="entry-float">
+									<div class="entry-meta">
+		<span class="posted-on">
+		<a href="https://www.royozaki.net/archives/1188" rel="bookmark"><time class="entry-date published updated" datetime="2021-01-15T15:55:57+09:00">2021年1月15日</time></a>		</span>
+	</div><!-- .entry-meta -->
+				</div><!-- .entry-float -->
+			<h1 class="entry-title">【Terraform】EC2のバックアップをAWS Backupで取る</h1>
+		</header><!-- .entry-header -->
+		<div class="entry-content">
+			
+<p>タイトル通りですね。</p>
+
+
+
+<pre class="wp-block-preformatted">Terraform v0.12.25</pre>
+
+
+
+<p>Terraformを使って、既に構築済みのEC2インスタンスのバックアップを設定します。</p>
+
+
+
+<p>下記のtfファイルで設定できました。</p>
+
+
+
+<pre class="wp-block-preformatted">resource "aws_backup_plan" "test" {
+  name = "test-backup"
+  rule {
+    rule_name = "test-backup-rule"
+    target_vault_name = aws_backup_vault.test.name
+    schedule = "cron(05 18 * * ? *)"
+    lifecycle {
+      delete_after = 35
+    }
+  }
+}
+
+resource "aws_backup_vault" "test" {
+  name = "test-backup-vault"
+}
+
+resource "aws_backup_selection" "test" {
+  iam_role_arn = aws_iam_role.test-backup.arn
+  name = "test-backup-selection"
+  plan_id = aws_backup_plan.test.id
+  resources = [
+    aws_instance.instance_a.arn,
+    aws_instance.instance_b.arn,
+    aws_instance.instance_c.arn,
+  ]
+}
+
+data "aws_iam_policy_document" "aws_backup_ec2_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type = "Service"
+      identifiers = ["backup.amazonaws.com"] 
+    }
+  }
+}
+
+resource "aws_iam_role" "test-backup" {
+  name = "test-backup"
+  assume_role_policy = data.aws_iam_policy_document.aws_backup_ec2_role.json
+}
+
+resource "aws_iam_role_policy_attachment" "test" {
+  role = aws_iam_role.test-backup.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
+}</pre>
+
+
+
+<p></p>
+
+
+
+<p>上記のtfファイルで実施している内容について簡単に上から書いておきます。</p>
+
+
+
+<p>①バックアッププランを作成し、ルールにてターゲットvaultとスケジュールとライフサイクルを定義。cronはUTCで定義が必要です(JST18:05以降に走るよう設定)。</p>
+
+
+
+<pre class="wp-block-preformatted">resource "aws_backup_plan" "test" {
+  name = "test-backup"
+  rule {
+    rule_name = "test-backup-rule"
+    target_vault_name = aws_backup_vault.test.name
+    schedule = "cron(05 18 * * ? *)"
+    lifecycle {
+      delete_after = 35
+    }
+  }
+}</pre>
+
+
+
+<p>②ターゲットvaultを定義(名前だけ)。vaultって何？って感じですが、グループ的なものと捉えてます。</p>
+
+
+
+<pre class="wp-block-preformatted">resource "aws_backup_vault" "test" {
+  name = "test-backup-vault"
+}</pre>
+
+
+
+<p>③バックアップセレクションで、バックアッププランとバックアップ対象、IAMロールの紐付けを定義。今回はバックアップ対象を、インスタンス3つにしてます。</p>
+
+
+
+<pre class="wp-block-preformatted">resource "aws_backup_selection" "test" {
+  iam_role_arn = aws_iam_role.test-backup.arn
+  name = "test-backup-selection"
+  plan_id = aws_backup_plan.test.id
+  resources = [
+    aws_instance.instance_a.arn,
+    aws_instance.instance_b.arn,
+    aws_instance.instance_c.arn,
+  ]
+}</pre>
+
+
+
+<p>④後は、iam_policy_documentとiam_role、iam_role_policy_attachmentでIAMの定義ですね。</p>
+
+
+
+<pre class="wp-block-preformatted">data "aws_iam_policy_document" "aws_backup_ec2_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type = "Service"
+      identifiers = ["backup.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "test-backup" {
+  name = "test-backup"
+  assume_role_policy = data.aws_iam_policy_document.aws_backup_ec2_role.json
+}
+
+resource "aws_iam_role_policy_attachment" "test" {
+  role = aws_iam_role.test-backup.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
+}</pre>
+
+
+
+<p>IAMあたりがまだ慣れないですが、結構簡単に実現できますねー</p>
+
+</div><!-- .entry-content -->
+
+			<footer class="entry-footer">
+		<div class="entry-footer-meta">
+			<div class="cat-links">
+				<a href="https://www.royozaki.net/archives/category/tech/aws" rel="category tag">AWS</a>, <a href="https://www.royozaki.net/archives/category/tech" rel="category tag">Tech</a>, <a href="https://www.royozaki.net/archives/category/tech/terraform-tech" rel="category tag">TerraForm</a>			</div>
+						<div class="tags-links">
+				<a href="https://www.royozaki.net/archives/tag/aws" rel="tag">aws</a>, <a href="https://www.royozaki.net/archives/tag/terraform" rel="tag">terraform</a>			</div>
+					</div>
+	</footer><!-- .entry-footer -->
+	
+	</article><!-- #post-## -->
+</div><!-- .post-full -->
+
+	<nav class="navigation post-navigation">
+		<h2 class="screen-reader-text">投稿ナビゲーション</h2>
+		<div class="nav-links">
+			<div class="nav-previous"><div class="post-nav-title">古い投稿</div><a href="https://www.royozaki.net/archives/1180" rel="prev">【Terraform】やべ！terraform applyエラー後に、terraform.tfstateに差分が出た！</a></div><div class="nav-next"><div class="post-nav-title">新しい投稿</div><a href="https://www.royozaki.net/archives/1202" rel="next">2020年暮から2021年初、コロナ禍の生活</a></div>		</div><!-- .nav-links -->
+	</nav><!-- .post-navigation -->		
+	
+	</main><!-- #main -->
+</div><!-- #primary -->
+
+
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+
+		
+		<div class="site-bottom">
+			<div class="site-bottom-table">
+				<nav id="footer-social-link" class="footer-social-link social-link">
+									<div class="menu-menu2-container"><ul id="menu-menu2" class="menu"><li id="menu-item-1052" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1052"><a href="https://twitter.com/OzakiRoy"><span class="screen-reader-text">Twitter</span></a></li>
+<li id="menu-item-1603" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1603"><a href="https://www.instagram.com/ryoya.ozaki/"><span class="screen-reader-text">instagram</span></a></li>
+<li id="menu-item-1053" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1053"><a href="https://www.facebook.com/ryoya.ozaki"><span class="screen-reader-text">facebook</span></a></li>
+</ul></div>								</nav><!-- #footer-social-link -->
+
+				<div class="site-info">
+					<div class="site-credit">
+						<p>©️　2022　Roy Ozaki </p>			
+					</div><!-- .site-credit -->
+				</div><!-- .site-info -->
+			</div><!-- .site-bottom-table -->
+		</div><!-- .site-bottom -->
+
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/functions.js?ver=20190226' id='write-functions-js'></script>
+</body>
+</html>

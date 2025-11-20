@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい">
+  <meta name="keywords" content="aws, Amazon, Data Firehose, S3, gz, zip, 設定, 内部, 構造, 通信, 動き, 仕組み, 解説, メモ, 調査">
+  <meta name="author" content="ROY OZAKI">
+  <title>Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい</title>
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい" />
+  <meta property="og:description" content="Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/aws_cwlogs_firehose_s3.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/aws_cwlogs_firehose_s3.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+  <style>
+    body {
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      background-color: #0f111a;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .header-image {
+      width: 100%;
+     max-width: 1200px;
+      height: auto;
+      max-height: 400px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem;
+      background-color: #1a1c29;
+      border-left: 6px solid #ff9900;
+      box-shadow: 0 0 20px rgba(255, 153, 0, 0.2);
+    }
+
+    h1, h2 {
+      color: #ff9900;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.4em;
+      border-bottom: 1px dashed #ff9900;
+      padding-bottom: 0.2em;
+    }
+
+    p, ul {
+      font-size: 1em;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: #13141f;
+    }
+
+    th, td {
+      border: 1px solid #ff9900;
+      padding: 0.75em;
+    }
+
+    th {
+      background-color: #ff9900;
+      color: #000;
+    }
+
+    code, pre {
+      background: #111318;
+      color: #ff9900;
+      padding: 1em;
+      border-radius: 5px;
+      display: block;
+      overflow-x: auto;
+      font-size: 0.95em;
+      margin-top: 1em;
+    }
+
+    .note {
+      background-color: #20252e;
+      border-left: 5px solid #ffeb3b;
+      padding: 1em;
+      margin: 1.5em 0;
+      color: #fff9c4;
+    }
+
+    .site-title {
+        text-align: center;
+        margin: 2rem 0 1.5rem 0;
+        font-size: 1.3em;
+        font-weight: bold;
+        letter-spacing: 0.08em;
+    }
+    
+    .site-title a {
+        color: #ff9900;
+        text-decoration: none;
+        transition: color 0.2s;
+        padding: 0.2em 0.6em;
+        border-radius: 4px;
+    }
+    
+    .site-title a:hover,
+    .site-title a:focus {
+        color: #fff;
+        background: #ff9900;
+        text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./aws_cwlogs_firehose_s3.png" alt="CloudWatchLogs-Firehose-S3" class="header-image" />
+  </header>
+  <main>
+    <h1>Amazon Data FirehoseからS3にgz形式でオブジェクトを保存したい</h1>
+
+    <h2>概要</h2>
+    <p>EC2 -> CloudWatch Logs -> Data Firehose -> S3</p>
+    <p>この構成を組んだ時にデータ圧縮についていろいろ混乱したからメモしておく。<br>
+    サービスつないだときの設定ってわかりにくいよなぁ。</p>
+
+    <h2>今回の構成</h2>
+    <p>EC2 -> CloudWatch Logs -> Data Firehose -> S3</p>
+
+    <h2>やりたかったこと</h2>
+    <ol>
+      <li style="margin-bottom:1em;">EC2のCloudWatch AgentはCloudWatch Logsにログデータを送信する</li>
+      <li style="margin-bottom:1em;">CloudWatch Logsはログデータを受け取る</li>
+      <li style="margin-bottom:1em;">CloudWatch Logsはログデータを<b>自動的</b>にGZIPで圧縮する</li>
+      <li style="margin-bottom:1em;">CloudWatch Logsは圧縮データをData Firehoseに送信する</li>
+      <li style="margin-bottom:1em;">Data Firehoseは圧縮データを受け取る</li>
+      <li style="margin-bottom:1em;">Data Firehoseは受け取った圧縮データの拡張子に".gz"をつける</li>
+      <li style="margin-bottom:1em;">Data Firehoseは".gz"拡張子をつけた圧縮データをS3に送信する</li>
+    </ol>
+
+    <h2>Data Firehose設定内容</h2>
+    <ol style="line-height:2.2; margin-bottom:2em;">
+      <li style="margin-bottom:1em;">
+      <b>「Amazon CloudWatch Logsからソースレコードを解凍する」</b>という設定を<b>「オフ」</b><br>
+      ⇒CloudWatch Logsから受け取った圧縮済ログデータをFirehoseは解凍しない
+      </li>
+      <li style="margin-bottom:1em;">
+      <b>「データレコードの圧縮」</b>という設定を<b>「有効ではありません」</b><br>
+      ⇒Firehoseは圧縮済ログデータをS3へ送信時に再圧縮しない
+      </li>
+      <li>
+      <b>「ファイル拡張子フォーマット」</b>という設定を<b>「.gz」</b><br>
+      ⇒Firehoseは圧縮済ログデータのファイル名に".gz"拡張子をつけて、S3に送信する
+      </li>
+    </ol>
+
+  </main>
+  <div>
+    <div class="site-title">
+      <a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a>
+    </div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+</body>
+</html>

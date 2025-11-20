@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WindowsとLinuxのリダイレクト構文まとめ</title>
+  <meta name="description" content="WindowsとLinuxのリダイレクト構文まとめ" />
+  <meta name="keywords" content="Windows, Linux, リダイレクト, 構文, まとめ" />
+  <meta name="author" content="ROY OZAKI">
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="WindowsとLinuxのリダイレクト構文まとめ" />
+  <meta property="og:description" content="WindowsとLinuxのリダイレクト構文を比較したまとめ記事です。" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/redirect_syntax_guide.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/redirect_syntax_guide.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="WindowsとLinuxのリダイレクト構文まとめ" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 2rem;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h1, h2, h3 {
+      color: #2c3e50;
+    }
+    img.header-image {
+      width: 100%;
+      max-width: 1200px;
+      height: auto;
+      display: block;
+      margin: 0 auto 1rem;
+      border-radius: 8px;
+    }
+    pre {
+      background: #eee;
+      padding: 1rem;
+      overflow-x: auto;
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    .info {
+      background-color: #e8f5e9;
+      border-left: 5px solid #4caf50;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>WindowsバッチとLinuxシェルにおけるリダイレクト構文の違いまとめ</h1>
+  <img src="redirect_syntax_guide.png" alt="WindowsとLinuxのリダイレクト構文まとめ" class="header-image">
+
+  <p>作成日: 2025年7月15日</p>
+  <p>WindowsのバッチファイルとLinuxのシェルスクリプトでは、リダイレクト構文が異なります。<br>
+    本記事では、標準出力（stdout）と標準エラー出力（stderr）の制御方法を比較形式で解説します。</p>
+
+  <h2>基本の考え方：stdout / stderr</h2>
+  <table>
+    <tr><th>名前</th><th>略称</th><th>ファイル記述子</th><th>役割</th></tr>
+    <tr><td>標準出力</td><td>stdout</td><td>1</td><td>正常系の出力</td></tr>
+    <tr><td>標準エラー出力</td><td>stderr</td><td>2</td><td>異常系の出力</td></tr>
+  </table>
+
+  <h2>Windowsバッチ（cmd.exe）でのリダイレクト</h2>
+  <pre><code>command > out.txt            :: stdout をファイルへ
+command 2> err.txt          :: stderr をファイルへ
+command > out.txt 2> err.txt:: 両方を別ファイルへ
+command >nul 2>nul          :: 両方を破棄
+command >nul 2>&1           :: stderr を stdout に結合し捨てる</code></pre>
+
+  <h2>Linuxシェル（bash）でのリダイレクト</h2>
+  <pre><code>command > out.txt           # stdout をファイルへ
+command 2> err.txt         # stderr をファイルへ
+command > out.txt 2> err.txt# 両方を別ファイルへ
+command &> out.txt         # 両方を同じファイルへ（bash専用）
+command >/dev/null 2>&1    # 両方を破棄</code></pre>
+
+  <h2>比較表</h2>
+  <table>
+    <tr><th>操作内容</th><th>Windows（cmd）</th><th>Linux（bash）</th></tr>
+    <tr><td>stdout をファイルへ</td><td>> out.txt</td><td>> out.txt</td></tr>
+    <tr><td>stderr をファイルへ</td><td>2> err.txt</td><td>2> err.txt</td></tr>
+    <tr><td>両方を別ファイルへ</td><td>> out.txt 2> err.txt</td><td>> out.txt 2> err.txt</td></tr>
+    <tr><td>両方を同じファイルへ</td><td>> all.txt 2>&1</td><td>&> all.txt</td></tr>
+    <tr><td>両方を破棄</td><td>>nul 2>nul</td><td>>/dev/null 2>&1</td></tr>
+  </table>
+
+  <h2>まとめ</h2>
+  <ul>
+    <li>そこまで大きな違いはない</li>
+    <li>stdoutとstderrの概念は共通</li>
+    <li>リダイレクトの記法が異なる</li>
+    <li>Linuxでは&>を使うことで両方を同じファイルへリダイレクトできる</li>    
+  </ul>
+
+  <div class="info">
+    <strong>参考リンク：</strong><br>
+    <a href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/redirection" target="_blank">Microsoft Docs - リダイレクト演算子</a><br>
+    <a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html" target="_blank">GNU Bash Manual - Redirections</a>
+  </div>
+  
+  <div>
+    <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

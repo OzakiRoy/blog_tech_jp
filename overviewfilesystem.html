@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="ja"
+	prefix="og: https://ogp.me/ns#" >
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>【Linux】外付けメディアを使う最低限の知識 | TECH BLOG BY OZK</title>
+	<!-- Google's supporting meta tags below -->
+	<meta name="description" content="Linuxで外付けメディアを使う際の最低限の知識を簡単に知ってほしい。" />
+	<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+	<!-- Google Adsense -->
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+					function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('confiTKS9L511D0');
+	</script>
+	<!-- article style -->
+	<link rel='stylesheet' id='write-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/style.css?ver=2.1.2' type='text/css' media='all' />
+	<link rel='stylesheet' id='write-style-ja-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/ja.css' type='text/css' media='all' />
+	<!-- navbar hamburger -->
+	<link rel='stylesheet' id='drawer-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/drawer.css?ver=3.2.2' type='text/css' media='screen and (max-width: 782px)' />
+	<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery.js?ver=1.12.4-wp' id='jquery-core-js'></script>
+	<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.4.1' id='jquery-migrate-js'></script>
+	<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/iscroll.js?ver=5.2.0' id='iscroll-js'></script>
+	<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/drawer.js?ver=3.2.2' id='drawer-js'></script>
+</head>
+
+<body class="post-template-default single single-post postid-1610 single-format-standard ja drawer header-side footer-side no-sidebar footer-0 has-avatars aa-prefix-royoz-">
+<div id="page" class="hfeed site">
+	<a class="skip-link screen-reader-text" href="#content">コンテンツへスキップ</a>
+
+	<header id="masthead" class="site-header">
+
+		<div class="site-top">
+			<div class="site-top-table">
+				<div class="site-branding">
+									<div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+					<div class="site-description">There is a genius in everyone of us.</div>
+				</div><!-- .site-branding -->
+
+								<nav id="site-navigation" class="main-navigation">
+					<button class="drawer-toggle drawer-hamburger">
+						<span class="screen-reader-text">メニュー</span>
+						<span class="drawer-hamburger-icon"></span>
+					</button>
+					<div class="drawer-nav">
+						<div class="drawer-content">
+							<div class="drawer-content-inner">
+							<div class="menu-menu1-container"><ul id="menu-menu1" class="menu"><li id="menu-item-659" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-659"><a href="https://tech.royozaki.net/tech/jp/">HOME</a></li>
+<!-- <li id="menu-item-646" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-646"><a href="https://www.royozaki.net/archives/category/career">Career</a></li> -->
+<li id="menu-item-1085" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1085"><a href="https://tech.royozaki.net/tech/jp/">AWS</a></li>
+<li id="menu-item-1086" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1086"><a href="https://tech.royozaki.net/tech/jp/">WordPress</a></li>
+<li id="menu-item-1087" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1087"><a href="https://tech.royozaki.net/tech/jp/">TerraForm</a></li>
+<li id="menu-item-1034" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1034"><a href="http://royozaki.net/about-this-blog">About this blog</a></li>
+<li id="menu-item-1035" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-privacy-policy menu-item-1035"><a href="http://royozaki.net/privacy-policy">Privacy Policy</a></li>
+</ul></div>														<form role="search" method="get" class="search-form" action="https://www.royozaki.net/">
+				<label>
+					<span class="screen-reader-text">検索:</span>
+					<input type="search" class="search-field" placeholder="検索 &hellip;" value="" name="s" />
+				</label>
+				<input type="submit" class="search-submit" value="検索" />
+			</form>														</div><!-- .drawer-content-inner -->
+						</div><!-- .drawer-content -->
+					</div><!-- .drawer-nav -->
+				</nav><!-- #site-navigation -->
+							</div><!-- .site-top-table -->
+		</div><!-- .site-top -->
+
+		
+		
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content">
+
+
+<div id="primary" class="content-area">
+	<main id="main" class="site-main">
+
+	
+		
+<div class="post-full post-full-summary">
+	<article id="post-1610" class="post-1610 post type-post status-publish format-standard hentry category-python3-tech category-tech tag-python3 tag-116 ja">
+		<header class="entry-header">
+			<div class="entry-float">
+									<div class="entry-meta">
+		<span class="posted-on">
+		<a href="https://www.royozaki.net/archives/1610" rel="bookmark"><time class="entry-date published updated" datetime="2023-02-28T15:40:09+09:00">2023年2月28日</time></a>		</span>
+	</div><!-- .entry-meta -->
+				</div><!-- .entry-float -->
+			<h1 class="entry-title">【Linux】外付けメディアを使う最低限の知識</h1>
+		</header><!-- .entry-header -->
+		<div class="entry-content">
+			
+<p>Linuxで外付けメディアを使う際に突然出会う言葉たち<br>
+	デバイスファイル、パーティション、ファイルシステム、マウント、フォーマット</p>
+<p>色んな言葉がいきなり襲って来て、いきなり消化できないですよね。<br>
+	でも、パニクらないで。簡単だから。</p>
+
+<hr>
+
+<h2>デバイスファイル</h2>
+<p>/dev/sdbとか<br>
+	外付けメディアを接続して、dmesgしたとき出てくるEXT4-fs (sdb)のsdbのこと<br>
+	Linuxは外付けメディアなどのデバイスをファイルとして扱うんですね</p>
+
+<hr>
+
+<h2>パーティション</h2>
+<p>デバイスファイルの中を分割したもの、sdb1、sdb2とか</p>
+<pre class="wp-block-preformatted">$ lsblk -f</pre>
+
+<hr>
+
+<h2>ファイルシステム</h2>
+<p>パーティション毎に決めるタイプ、ext4とか</p>
+
+<hr>
+
+<h2>マウント</h2>
+<p>Linuxのディレクトリからパーティションの中身を見れるようにする</p>
+<pre class="wp-block-preformatted">$ mount [パーティション] [マウントしたいディレクトリ、マウントポイント]</pre>
+
+<hr>
+
+<h2>フォーマット</h2>
+<p>パーティションの中身を空にしたり、ファイルシステムを変えたりする<br>
+	※使用は慎重に</p>
+
+<hr>
+
+<p><b>使い方：How to use</b></p>
+<h2>1. データが入ってるメディアの中身をLinuxで確認したい場合</h2>
+<p>フォーマットはしちゃダメ！（データ消えるから）<br>
+	適当なディレクトリを作って、マウントするだけでOK</p>
+<h2>2. 空のメディアをLinuxで使う場合</h2>
+<p>メディアを指して、dmesgでデバイスファイルを確認して、パーティション分割したければして、ファイルシステムを指定してフォーマットして、適当なディレクトリにマウントする</p>
+
+<p>Keep learning.</p>
+</div>
+<!-- .entry-content -->
+
+			<footer class="entry-footer">
+		<div class="entry-footer-meta">
+			<div class="cat-links">
+				<a href="https://www.royozaki.net/archives/category/tech/python3-tech" rel="category tag">Python3</a>, <a href="https://www.royozaki.net/archives/category/tech" rel="category tag">Tech</a>			</div>
+						<div class="tags-links">
+				<a href="https://www.royozaki.net/archives/tag/python3" rel="tag">python3</a>, <a href="https://www.royozaki.net/archives/tag/%e7%92%b0%e5%a2%83%e6%a7%8b%e7%af%89" rel="tag">環境構築</a>			</div>
+					</div>
+	</footer><!-- .entry-footer -->
+	
+	</article><!-- #post-## -->
+</div><!-- .post-full -->
+
+	<nav class="navigation post-navigation">
+		<h2 class="screen-reader-text">投稿ナビゲーション</h2>
+		<div class="nav-links">
+			<div class="nav-previous"><div class="post-nav-title">古い投稿</div><a href="https://tech.royozaki.net/tech/jp/winlhaplusnotwork.html" rel="prev">【Windows10】あれ？Lhaplusのパスワード付き圧縮が動かない！</a></div><div class="nav-next"><div class="post-nav-title">新しい投稿</div><a href="https://tech.royozaki.net/tech/jp/websvr1second.html" rel="next">【Python3】一瞬でWebサーバーを構築する</a></div>		</div><!-- .nav-links -->
+	</nav><!-- .post-navigation -->
+	
+
+		
+	
+	</main><!-- #main -->
+</div><!-- #primary -->
+
+
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+
+<!--		
+		<div class="site-bottom">
+			<div class="site-bottom-table">
+				<nav id="footer-social-link" class="footer-social-link social-link">
+									<div class="menu-menu2-container"><ul id="menu-menu2" class="menu"><li id="menu-item-1052" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1052"><a href="https://twitter.com/OzakiRoy"><span class="screen-reader-text">Twitter</span></a></li>
+<li id="menu-item-1603" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1603"><a href="https://www.instagram.com/ryoya.ozaki/"><span class="screen-reader-text">instagram</span></a></li>
+<li id="menu-item-1053" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1053"><a href="https://www.facebook.com/ryoya.ozaki"><span class="screen-reader-text">facebook</span></a></li>
+</ul></div>								</nav>
+-->
+<!-- #footer-social-link -->
+
+
+				<div class="site-info">
+					<div class="site-credit">
+						<p>©️　2023　Roy Ozaki </p>			
+					</div><!-- .site-credit -->
+				</div><!-- .site-info -->
+			</div><!-- .site-bottom-table -->
+		</div><!-- .site-bottom -->
+
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/functions.js?ver=20190226' id='write-functions-js'></script>
+</body>
+</html>

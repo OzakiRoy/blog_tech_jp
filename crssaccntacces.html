@@ -1,0 +1,206 @@
+<!-- This page is cached by the Hummingbird Performance plugin v3.3.4 - https://wordpress.org/plugins/hummingbird-performance/. --><!DOCTYPE html>
+<html dir="ltr" lang="ja"
+	prefix="og: https://ogp.me/ns#" >
+<head>
+    <meta charset="UTF-8">
+    <title>【AWS】クロスアカウントアクセスの概要を理解する | Tech Blog</title>
+		<!-- Google's supporting meta tags below -->
+		<meta name="description" content="クロスアカウントアクセスややこしくないです？ なんだ理解がいまいちな感じだったので、図で整理してみました。 整 AWSのクロスアカウントアクセスがなんだか理解できていなかったので、図で整理してみました。AWSのチュートリアルとか読んで、あんまり理解できなかったなぁなんて方がいたら、参考にしていただけると嬉しいです。" />
+		<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+	    window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+	    gtag('js', new Date());
+
+	    gtag('confiTKS9L511D0');
+    </script>
+    <!-- article style -->
+    <link rel='stylesheet' id='write-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/style.css?ver=2.1.2' type='text/css' media='all' />
+    <link rel='stylesheet' id='write-style-ja-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/ja.css' type='text/css' media='all' />
+    <!-- navbar hamburger -->
+    <link rel='stylesheet' id='drawer-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/drawer.css?ver=3.2.2' type='text/css' media='screen and (max-width: 782px)' />
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery.js?ver=1.12.4-wp' id='jquery-core-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.4.1' id='jquery-migrate-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/iscroll.js?ver=5.2.0' id='iscroll-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/drawer.js?ver=3.2.2' id='drawer-js'></script>
+
+</head>
+
+<body class="post-template-default single single-post postid-1532 single-format-standard ja drawer header-side footer-side no-sidebar footer-0 has-avatars aa-prefix-royoz-">
+<div id="page" class="hfeed site">
+	<a class="skip-link screen-reader-text" href="#content">コンテンツへスキップ</a>
+
+	<header id="masthead" class="site-header">
+
+		<div class="site-top">
+			<div class="site-top-table">
+				<div class="site-branding">
+									<div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+					<div class="site-description">There is a genius in everyone of us.</div>
+				</div><!-- .site-branding -->
+
+								<nav id="site-navigation" class="main-navigation">
+					<button class="drawer-toggle drawer-hamburger">
+						<span class="screen-reader-text">メニュー</span>
+						<span class="drawer-hamburger-icon"></span>
+					</button>
+					<div class="drawer-nav">
+						<div class="drawer-content">
+							<div class="drawer-content-inner">
+							<div class="menu-menu1-container"><ul id="menu-menu1" class="menu"><li id="menu-item-659" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-659"><a href="http://www.royozaki.net">HOME</a></li>
+<li id="menu-item-646" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-646"><a href="https://www.royozaki.net/archives/category/career">Career</a></li>
+<li id="menu-item-1085" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent menu-item-1085"><a href="https://www.royozaki.net/archives/category/tech/aws">AWS</a></li>
+<li id="menu-item-1086" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1086"><a href="https://www.royozaki.net/archives/category/tech/wordpress">WordPress</a></li>
+<li id="menu-item-1087" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1087"><a href="https://www.royozaki.net/archives/category/tech/terraform-tech">TerraForm</a></li>
+<li id="menu-item-1034" class="menu-item menu-item-type-post_type menu-item-object-page current-post-parent menu-item-1034"><a href="https://www.royozaki.net/about-this-blog">About this blog</a></li>
+<li id="menu-item-1035" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-privacy-policy menu-item-1035"><a href="https://www.royozaki.net/privacy-policy">Privacy Policy</a></li>
+</ul></div>														<form role="search" method="get" class="search-form" action="https://www.royozaki.net/">
+				<label>
+					<span class="screen-reader-text">検索:</span>
+					<input type="search" class="search-field" placeholder="検索 &hellip;" value="" name="s" />
+				</label>
+				<input type="submit" class="search-submit" value="検索" />
+			</form>														</div><!-- .drawer-content-inner -->
+						</div><!-- .drawer-content -->
+					</div><!-- .drawer-nav -->
+				</nav><!-- #site-navigation -->
+							</div><!-- .site-top-table -->
+		</div><!-- .site-top -->
+
+		
+		
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content">
+
+
+<div id="primary" class="content-area">
+	<main id="main" class="site-main">
+
+	
+		
+<div class="post-full post-full-summary">
+	<article id="post-1532" class="post-1532 post type-post status-publish format-standard hentry category-aws category-tech tag-aws ja">
+		<header class="entry-header">
+			<div class="entry-float">
+									<div class="entry-meta">
+		<span class="posted-on">
+		<a href="https://www.royozaki.net/archives/1532" rel="bookmark"><time class="entry-date published updated" datetime="2022-04-03T07:04:47+09:00">2022年4月3日</time></a>		</span>
+	</div><!-- .entry-meta -->
+				</div><!-- .entry-float -->
+			<h1 class="entry-title">【AWS】クロスアカウントアクセスの概要を理解する</h1>
+		</header><!-- .entry-header -->
+		<div class="entry-content">
+			
+<p>クロスアカウントアクセスややこしくないです？</p>
+
+
+
+<p>なんだ理解がいまいちな感じだったので、図で整理してみました。</p>
+
+
+
+<p>整理してみると、意外とややこしくなかったです。</p>
+
+<img width="771" height="422"  alt=""  src="https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess.png">
+<!-- レスポンシブ動かない  -->
+<!-- 
+	<figure class="wp-block-image size-large"><img width="771" height="422"  alt=""  data-srcset="https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess.png 771w, https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess-300x164.png 300w, https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess-768x420.png 768w, https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess-700x383.png 700w"  data-src="https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess.png" data-sizes="(max-width: 771px) 100vw, 771px" class="wp-image-1533 lazyload" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" /><noscript><img width="771" height="422" src="https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess.png" alt="" class="wp-image-1533" srcset="https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess.png 771w, https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess-300x164.png 300w, https://tech.royozaki.net/tech/wp-content/uploads/2022/04/crossaccountaccess-768x420.png 768w, https://www.royozaki.net/wp-content/uploads/2022/04/crossaccountaccess-700x383.png 700w" sizes="(max-width: 771px) 100vw, 771px" /></noscript></figure>
+-->
+
+
+<h2>[設定方法]</h2>
+
+
+
+<p>Account AのIAM UserからAccount BのS3をListBucketさせたいとします。</p>
+
+
+
+<p>まず、Account AのIAM UserにIAM policy（Account BのIAM Roleを使う）をAttach。</p>
+
+
+
+<p>次に、Account BのIAM Roleに信頼関係（Account AのIAM Userを許可）を設定。</p>
+
+
+
+<p>そして、Account BのIAM RoleにIAM policy（prd S3バケットのlist許可）をAttach。</p>
+
+
+
+<p>設定は以上。簡単ですね。</p>
+
+
+
+<h2>[使い方]</h2>
+
+
+
+<p>実際にAccount AのIAM UserからAccount Bのprd S3バケットにアクセスする時は、Account AのIAM UserからAccount BのIAM Roleに一時的な認証情報をリクエストして、その認証情報を使って、prd S3バケットにアクセスします。</p>
+
+
+
+<h2>[参考]</h2>
+
+
+
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html">https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html</a></p>
+<div class='sfsi_Sicons' style='width: 100%; display: inline-block; vertical-align: middle; text-align:left'><div style='margin:0px 8px 0px 0px; line-height: 24px'><span>Please share this page:</span></div><div class='sfsi_socialwpr'><div class='sf_fb_share sf_icon' style='text-align:left;vertical-align: middle;'><a  target='_blank' href='https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.royozaki.net%2Farchives%2F1532' style='display:inline-block;'  > <img   data-pin-nopin='true' width='auto' height='auto' alt='fb-share-icon' title='Facebook Share' data-src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/fbshare_bck.png' class='sfsi_wicon lazyload' src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' /><noscript><img class='sfsi_wicon'  data-pin-nopin='true' width='auto' height='auto' alt='fb-share-icon' title='Facebook Share' src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/fbshare_bck.png'  /></noscript></a></div><div class='sf_twiter sf_icon' style='display: inline-block;vertical-align: middle;width: auto;margin-left: 7px;'>
+						<a target='_blank' href='https://twitter.com/intent/tweet?text=%E3%80%90AWS%E3%80%91%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%AE%E6%A6%82%E8%A6%81%E3%82%92%E7%90%86%E8%A7%A3%E3%81%99%E3%82%8B+https://www.royozaki.net/archives/1532'style='display:inline-block' >
+							<img data-pin-nopin= true width='auto'   alt='Tweet' title='Tweet'  data-src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/en_US_Tweet.svg' class='sfsi_wicon lazyload' src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='><noscript><img data-pin-nopin= true width='auto' class='sfsi_wicon' src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/en_US_Tweet.svg' alt='Tweet' title='Tweet' ></noscript>
+						</a>
+					</div></div></div>					</div><!-- .entry-content -->
+
+			<footer class="entry-footer">
+		<div class="entry-footer-meta">
+			<div class="cat-links">
+				<a href="https://www.royozaki.net/archives/category/tech/aws" rel="category tag">AWS</a>, <a href="https://www.royozaki.net/archives/category/tech" rel="category tag">Tech</a>			</div>
+						<div class="tags-links">
+				<a href="https://www.royozaki.net/archives/tag/aws" rel="tag">aws</a>			</div>
+					</div>
+	</footer><!-- .entry-footer -->
+
+	
+	</article><!-- #post-## -->
+</div><!-- .post-full -->
+
+	<nav class="navigation post-navigation">
+		<h2 class="screen-reader-text">投稿ナビゲーション</h2>
+		<div class="nav-links">
+			<div class="nav-previous"><div class="post-nav-title">古い投稿</div><a href="https://www.royozaki.net/archives/1510" rel="prev">【AWS SAPのお勉強】振り返り用メモ</a></div><div class="nav-next"><div class="post-nav-title">新しい投稿</div><a href="https://www.royozaki.net/archives/1540" rel="next">ウルフギャング・ステーキハウスのドレスコード</a></div>		</div><!-- .nav-links -->
+	</nav><!-- .post-navigation -->
+	
+
+		
+	
+	</main><!-- #main -->
+</div><!-- #primary -->
+
+
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+
+		
+		<div class="site-bottom">
+			<div class="site-bottom-table">
+				<div class="site-info">
+					<div class="site-credit">
+						<p>©️　2022　Roy Ozaki </p>			
+					</div><!-- .site-credit -->
+				</div><!-- .site-info -->
+			</div><!-- .site-bottom-table -->
+		</div><!-- .site-bottom -->
+
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/functions.js?ver=20190226' id='write-functions-js'></script>
+</body>
+</html>
+<!-- Hummingbird cache file was created in 0.11936497688293 seconds, on 30-08-22 7:44:58 -->

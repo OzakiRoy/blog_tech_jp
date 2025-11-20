@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="describe-alarmsの内部処理知ってた？">
+  <meta name="keywords" content="aws, Amazon, CLI, CloudWatch, Describe, Alarms, Alarm, 設定, 内部, 構造, 通信, 動き, 仕組み, 解説, メモ, 調査">
+  <meta name="author" content="ROY OZAKI">
+  <title>describe-alarmsの内部処理知ってた？</title>
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="describe-alarmsの内部処理知ってた？" />
+  <meta property="og:description" content="describe-alarmsの内部処理知ってた？" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/cli-usage-pagination.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/aws_cli_describe-alarms.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="describe-alarmsの内部処理知ってた？" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+  <style>
+    body {
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      background-color: #0f111a;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .header-image {
+      width: 100%;
+     max-width: 1200px;
+      height: auto;
+      max-height: 400px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem;
+      background-color: #1a1c29;
+      border-left: 6px solid #ff9900;
+      box-shadow: 0 0 20px rgba(255, 153, 0, 0.2);
+    }
+
+    h1, h2 {
+      color: #ff9900;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.4em;
+      border-bottom: 1px dashed #ff9900;
+      padding-bottom: 0.2em;
+    }
+
+    p, ul {
+      font-size: 1em;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: #13141f;
+    }
+
+    th, td {
+      border: 1px solid #ff9900;
+      padding: 0.75em;
+    }
+
+    th {
+      background-color: #ff9900;
+      color: #000;
+    }
+
+    code, pre {
+      background: #111318;
+      color: #ff9900;
+      padding: 1em;
+      border-radius: 5px;
+      display: block;
+      overflow-x: auto;
+      font-size: 0.95em;
+      margin-top: 1em;
+    }
+
+    .note {
+      background-color: #20252e;
+      border-left: 5px solid #ffeb3b;
+      padding: 1em;
+      margin: 1.5em 0;
+      color: #fff9c4;
+    }
+
+    .site-title {
+        text-align: center;
+        margin: 2rem 0 1.5rem 0;
+        font-size: 1.3em;
+        font-weight: bold;
+        letter-spacing: 0.08em;
+    }
+    
+    .site-title a {
+        color: #ff9900;
+        text-decoration: none;
+        transition: color 0.2s;
+        padding: 0.2em 0.6em;
+        border-radius: 4px;
+    }
+    
+    .site-title a:hover,
+    .site-title a:focus {
+        color: #fff;
+        background: #ff9900;
+        text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <!--<img src="./aws_cli_describe-alarms.png" alt="aws_cli_describe-alarms" class="header-image" /> -->
+  </header>
+  <main>
+    <h1>describe-alarmsは100件以上取得できるから安心して！</h1>
+
+    <h2>事の背景</h2>
+    <p>アラームの設定変更するスクリプトを書いていて、<br>
+      describe-alarmsの最大100件とか見て右往左往した話。</p>
+    <p>これな。</p>
+    <img src="./aws_cli_describe-alarms.png" alt="aws_cli_describe-alarms" style="width:100%; max-width:600px; height:auto; margin-top:1em;">
+
+    <h2>先に結論</h2>
+    <p>最大100件/コールだけど、AWS CLI v2の場合は内部的に何度もAPI叩いてくれて、<b>全件</b>取得できる。</p>
+
+    <h2>調べたこと</h2>
+    <h3 style="margin-bottom:0.1em;"><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-pagination.html">◆ AWS CLIのページネーションについて</a></h3>
+    <img src="./aws_cli-usage-pagination.png" alt="AWS CLIのページネーションについて" style="width:100%; max-width:600px; height:auto; margin-top:1em;">
+    <p>上の画像の例だと、内部で4回API叩いてくれている。<br>
+      これはs3apiだけの話じゃなく、describe-alarmsもそう。
+      <br>AWS CLI v2での話。</p>
+
+    <h3 style="margin-bottom:0.1em;"><a href="https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/describe-alarms.html">◆ describe-alarms</a></h3>
+    <img src="./aws_cli-describe-alarms.png" alt="describe-alarms" style="width:100%; max-width:600px; height:auto; margin-top:1em;">
+    <p>上の画像の最初の2文に<br>
+      describe-alarmsはページ区切りの操作である。<br>
+      全件データを取り出すために複数回APIコールが走る。<br>
+      と書いてある。</p>
+
+    <h3 style="margin-bottom:0.1em;"><a href="https://docs.aws.amazon.com/ja_jp/cli/latest/userguide/cliv2-migration-changes.html#cliv2-migration-output-pager">◆ デフォルトですべての出力に使用されるページャー</a></h3>
+    <img src="./aws_cli_cliv2-migration-output-pager.png" alt="デフォルトですべての出力に使用されるページャー" style="width:100%; max-width:600px; height:auto; margin-top:1em;">
+    <p>v2からクライアント側のページャーを使えるようになったから、全件取得できるようになったと。</p>
+ 
+
+  </main>
+  <div>
+    <div class="site-title">
+      <a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a>
+    </div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+</body>
+</html>

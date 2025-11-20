@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WriteUp: picoCTF 2023 - More SQLi" />
+  <meta name="keywords" content="picoCTF, writeup, SOAP, 2023, CTF, セキュリティ">
+  <meta n人のe="author" content="ROY OZAKI">
+  <title>WriteUp: picoCTF 2023 - More SQLi</title>
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="WriteUp: picoCTF 2023 - More SQLi" />
+  <meta property="og:description" content="Medium, Web Exploitation, SQLiLite" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/picoctf_moresqli_top.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/writeup_picoctf_MoreSQLi.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="WriteUp: picoCTF 2023 - More SQLi" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+  <style>
+    body {
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      background-color: #0f111a;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .header-image {
+      width: 100%;
+     max-width: 1200px;
+      height: auto;
+      max-height: 400px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem;
+      background-color: #1a1c29;
+      border-left: 6px solid #ff9900;
+      box-shadow: 0 0 20px rgba(255, 153, 0, 0.2);
+    }
+
+    h1, h2 {
+      color: #ff9900;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.4em;
+      border-bottom: 1px dashed #ff9900;
+      padding-bottom: 0.2em;
+    }
+
+    p, ul {
+      font-size: 1em;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: #13141f;
+    }
+
+    th, td {
+      border: 1px solid #ff9900;
+      padding: 0.75em;
+    }
+
+    th {
+      background-color: #ff9900;
+      color: #000;
+    }
+
+    code, pre {
+      background: #111318;
+      color: #ff9900;
+      padding: 1em;
+      border-radius: 5px;
+      display: block;
+      overflow-x: auto;
+      font-size: 0.95em;
+      margin-top: 1em;
+    }
+
+    .note {
+      background-color: #20252e;
+      border-left: 5px solid #ffeb3b;
+      padding: 1em;
+      margin: 1.5em 0;
+      color: #fff9c4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./picoctf_moresqli_top.png" alt="picoCTF 2023 - More SQLi" class="header-image" />
+  </header>
+  <main>
+    <h1>WriteUp: picoCTF 2023 - More SQLi</h1>
+
+    <h2>はじめに</h2>
+    <p>こんにちは。CTF初心者のロイといいます。<br>
+    今回はpicoCTFのMore SQLi（Medium, Web Exploitation）を解いたので、WriteUpを残しておきます。<br>
+    解法だけでなく、なるべく思考の過程を残したいと思っていますので、ご参考になれば幸いです。</p>
+
+    <h2>問題概要</h2>
+    <p>Descriptionによると「このWebサイト上でFlagをみつけられるかな？」といった感じです。</p>
+    <p>challenge instanceを立ち上げて、リンクをブラウザで開いてみると、こんな感じです。<br>
+    <img src="./picoctf_moresqli.png" alt="picoCTF MoreSQLi" class="header-image" /></p>
+    <p>SQLインジェクションを使うのはわかりますが、どう攻めましょうか。</p>
+
+    <h2>まずはなんか入れてみる</h2>
+    <p>まずはなんか入れてボタン押してみるしかないか。</p>
+    <p>Usernameにhoge、Passwordにhugaを入れてLog inボタンを押してみる。</p>
+    <p>すると、以下のような画面が表示されました。</p> 
+    <img src="./picoctf_moresqli_details.png" alt="picoCTF MoreSQLi Details" class="header-image" /></p>
+    <p>ご丁寧にSQLクエリが表示されました。</p>
+
+    <h2>SQLインジェクションとは？</h2>
+    <p>SQLインジェクションとは、SQL文を操作してデータベースに不正なクエリを実行させて、データを抜き取る攻撃です。</p>
+    <p>さきほどのSQLクエリをみたところ、下記のSQLインジェクションの例でよくみるやーつが使えそうですね。</p>
+      <code>' OR '1'='1' --</code>
+    <p>これをPasswordに入れたら、SQLクエリが下記ようになるはず。</p>
+    <code>SELECT id FROM users WHERE password = '' OR '1'='1' -- ' AND username = 'hoge'</code>
+    <p>実際にやってみると、SQLが正常に実行され、ログインできてしまいました。</p>
+    <img src="./picoctf_moresqli_login.png" alt="picoCTF MoreSQLi Flag" class="header-image" />
+    <p>これでSQLインジェクションによるログインは成功しました。</p>
+
+    <h2>ヒントのSQLiLiteとは？</h2>
+    <p>ログインはできましたが、flagは一体どこに？</p>
+    <p>ヒントのSQLiteについて調べます。<br>
+      軽量でファイル形式であるのが特徴、標準のSQLが使える、データ型の指定が不要。。。<br>
+      あんまりピンと来ないですねぇ。</p>
+    <p>データベースってスキーマやデータベース自体の情報を持った内部テーブルというのがあるはずなので、それを調べます。</p>
+    <p>SQLiteの内部テーブルは、sqlite_masterという名前で、スキーマやテーブルの情報が格納されているそうです。</p>
+    <pre><code>CREATE TABLE sqlite_master(
+      type text,
+      name text,
+      tbl_name text,
+      rootpage integer,
+      sql text
+    );
+    </code></pre> 
+    <p>どうにかして、sqlite_masterテーブルを参照できないか。</p>
+    <p>さきほどのSQLクエリをみると、SELECT文が使われているので、UNION SELECTを使って、sqlite_masterを参照できるかもしれません。</p>
+    <p>試しに、入力欄に以下のように入れて、Searchボタンを押してみます。</p>
+    <pre><code>' UNION SELECT * FROM sqlite_master --</code></pre>
+    <p>下記の画面のように、なにもとれません。。。</p>
+    <img src="./picoctf_moresqli_sqlite_master01.png" alt="picoCTF MoreSQLi sqlitemaster01" class="header-image" />
+    <p>よく画面をみると、City, Address, Phoneと3つのカラムなので、*ではなく3つカラムを指定しなきゃダメでした。(*だとsqlite_tableの全5カラム取ってきてUNIONできない)<br>
+    こんな感じ</p>
+    <pre><code>' UNION SELECT name, sql, tbl_name FROM sqlite_master --</code></pre>
+    <p>すると、以下のような画面が表示されました。</p>
+    <img src="./picoctf_moresqli_sqlite_master02.png" alt="picoCTF MoreSQLi sqlitemaster02" class="header-image" />
+    <p>hintsテーブル、more_tableテーブルなどなど、各テーブルのCREATE文がみれましたね～。</p>
+
+    <h2>flagを取得する</h2>
+    <p>次は、flagが格納されているテーブルを探します。</p>
+    <p>さきほどの画面をみると、more_tableテーブルにflagカラムがあるようです。</p>
+    <p>では、more_tableテーブルのflagカラムを参照してみます。</p>
+    <pre><code>' UNION SELECT 1, id, flag FROM more_table --</code></pre>
+    <p>こちらを入力欄に入れて、Searchボタンを押します。</p>
+    <p>すると、以下のような画面が表示されました。</p>
+    <img src="./picoctf_moresqli_flag.png" alt="picoCTF MoreSQLi Flag" class="header-image" />
+    <p>flagが表示されました！</p>
+
+  </main>
+  <div>
+    <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+</body>
+</html>

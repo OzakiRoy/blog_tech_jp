@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ubuntu 22.04サーバーにGitLab CEをインストールするための完全ガイド。GitLabのインストール手順、設定方法、初期ログインについて詳しく解説します。">
+    <meta name="keywords" content="ubuntu 22.04, GitLab CE, GitLabインストール, GitLab設定, Linuxサーバー">
+    <meta name="author" content="ROY OZAKI">
+    <title>ubuntu 22.04サーバーにGitLab CEをインストールする方法</title>
+    <!-- Google's supporting meta tags below -->
+    <meta name="description" content="ubuntu 22.04サーバーにGitLab CEをインストールする方法" />
+    <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background: #333;
+            color: #fff;
+            padding: 1rem 0;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            padding: 2rem;
+        }
+        article {
+            background: #fff;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        article h2 {
+            margin-top: 0;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        footer {
+            text-align: center;
+            padding: 1rem 0;
+            background: #1a73e8;
+            margin-top: 2rem;
+        }
+        footer p {
+            margin: 0;
+            color: #ffffff;
+        }
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ubuntu 22.04サーバーにGitLab CEをインストールする方法</h1>
+    </header>
+    <main>
+        <article>
+            <section>
+                <h2>はじめに</h2>
+                <p>このガイドでは、ubuntu 22.04サーバーにGitLab CE（Community Edition）をインストールする手順を解説します。</p>
+            </section>
+
+            <section>
+                <h2>手順1: 必要なパッケージをインストールする</h2>
+                <p>まず、サーバーを最新の状態に更新し、必要なパッケージをインストールします。</p>
+                <pre><code class="bash">sudo apt-get update
+sudo apt-get install -y curl ca-certificates tzdata perl
+sudo apt-get install -y postfix</code></pre>
+            </section>
+
+            <section>
+                <h2>手順2: GitLabリポジトリを追加する</h2>
+                <p>次に、GitLab CEのパッケージリポジトリを追加します。</p>
+                <pre><code class="bash">curl -sS https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh | sudo bash</code></pre>
+                <p>リポジトリが正しく追加されたことを確認します。</p>
+                <pre><code class="bash">cat /etc/apt/sources.list.d/gitlab_gitlab-ce.list</code></pre>
+            </section>
+
+            <section>
+                <h2>手順3: GitLab CEをインストールする</h2>
+                <p>以下のコマンドでGitLab CEをインストールします。</p>
+                <pre><code class="bash">sudo apt-get install gitlab-ce</code></pre>
+                <p>インストールが完了すると、以下のようなメッセージが表示されます。</p>
+                <pre><code class="output">GitLab was unable to detect a valid hostname for your instance.
+Please configure a URL for your GitLab instance by setting `external_url`
+configuration in /etc/gitlab/gitlab.rb file.
+Then, you can start your GitLab instance by running the following command:
+  sudo gitlab-ctl reconfigure</code></pre>
+            </section>
+
+            <section>
+                <h2>手順4: GitLabの再構成を行う</h2>
+                <p>以下のコマンドでGitLabを再構成します。</p>
+                <pre><code class="bash">sudo gitlab-ctl reconfigure</code></pre>
+            </section>
+
+            <section>
+                <h2>手順5: GitLabに初めてログインする</h2>
+                <p>GitLabの初期パスワードを取得します。</p>
+                <pre><code class="bash">sudo cat /etc/gitlab/initial_root_password</code></pre>
+                <p>ブラウザでGitLabのURLにアクセスし、「root」ユーザーと初期パスワードを使用してログインします。</p>
+                <div class="image-container">
+                    <img src="gitlab-login-screen.png" alt="GitLabログイン画面">
+                </div>
+            </section>
+
+            <section>
+                <h2>手順6: rootパスワードを変更しておく</h2>
+                <p>rootのパスワードを変更します。initial_root_passwordはしばらくすると見れなくなるので、変更しておいたほうがいい。</p>
+                <pre><code class="bash">sudo gitlab-rake "gitlab:password:reset"</code></pre>
+                <p>ブラウザでGitLabのURLにアクセスし、「root」ユーザーと変更したパスワードを使用してログインします。</p>
+            </section>
+            <section>
+                <h2>まとめ</h2>
+                <p>以上で、ubuntu 22.04サーバーへのGitLab CEのインストールと初期設定は完了です。簡単に使い始められるようになりました。</p>
+            </section>
+        </article>
+    </main>
+    <div>
+        <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+    </div>
+    <footer>
+        <p>&copy; 2024 Roy Ozaki</p>
+    </footer>
+
+</body>
+</html>

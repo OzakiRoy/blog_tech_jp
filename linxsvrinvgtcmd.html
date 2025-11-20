@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="ja"
+	prefix="og: https://ogp.me/ns#" >
+<head>
+    <meta charset="UTF-8">
+    <title>Linuxサーバー調査コマンド | PAPA Engineer's Blog</title>
+		<!-- Google's supporting meta tags below -->
+		<meta name="description" content="CentOS7サーバー調査のコマンドを一覧にしてみました。お客さんのサーバーの調査をする際に、使えるかと。サーバースペックやネットワーク、サービスの状態などがわかります。" />
+		<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+    <script>
+	    window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+	    gtag('js', new Date());
+
+	    gtag('confiTKS9L511D0');
+    </script>
+    <!-- article style -->
+    <link rel='stylesheet' id='write-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/style.css?ver=2.1.2' type='text/css' media='all' />
+    <link rel='stylesheet' id='write-style-ja-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/ja.css' type='text/css' media='all' />
+    <!-- navbar hamburger -->
+    <link rel='stylesheet' id='drawer-style-css'  href='https://tech.royozaki.net/tech/wp-content/themes/write/css/drawer.css?ver=3.2.2' type='text/css' media='screen and (max-width: 782px)' />
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery.js?ver=1.12.4-wp' id='jquery-core-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.4.1' id='jquery-migrate-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/iscroll.js?ver=5.2.0' id='iscroll-js'></script>
+    <script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/drawer.js?ver=3.2.2' id='drawer-js'></script>
+
+</head>
+
+<body class="post-template-default single single-post postid-1241 single-format-standard ja drawer header-side footer-side no-sidebar footer-0 has-avatars aa-prefix-royoz-">
+<div id="page" class="hfeed site">
+	<a class="skip-link screen-reader-text" href="#content">コンテンツへスキップ</a>
+
+	<header id="masthead" class="site-header">
+
+		<div class="site-top">
+			<div class="site-top-table">
+				<div class="site-branding">
+									<div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">技術ブログ BY OZAKI</a></div>
+					<div class="site-description">みんな違ってみんないい</div>
+				</div><!-- .site-branding -->
+
+								<nav id="site-navigation" class="main-navigation">
+					<button class="drawer-toggle drawer-hamburger">
+						<span class="screen-reader-text">メニュー</span>
+						<span class="drawer-hamburger-icon"></span>
+					</button>
+					<div class="drawer-nav">
+						<div class="drawer-content">
+							<div class="drawer-content-inner">
+							<div class="menu-menu1-container"><ul id="menu-menu1" class="menu"><li id="menu-item-659" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-659"><a href="https://tech.royozaki.net/tech/jp/">HOME</a></li>
+<li id="menu-item-646" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-646"><a href="https://www.royozaki.net/archives/category/career">Career</a></li>
+<li id="menu-item-1085" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1085"><a href="https://www.royozaki.net/archives/category/tech/aws">AWS</a></li>
+<li id="menu-item-1086" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1086"><a href="https://www.royozaki.net/archives/category/tech/wordpress">WordPress</a></li>
+<li id="menu-item-1087" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-1087"><a href="https://www.royozaki.net/archives/category/tech/terraform-tech">TerraForm</a></li>
+<li id="menu-item-1034" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1034"><a href="https://www.royozaki.net/about-this-blog">About this blog</a></li>
+<li id="menu-item-1035" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-privacy-policy menu-item-1035"><a href="https://www.royozaki.net/privacy-policy">Privacy Policy</a></li>
+</ul></div>														<form role="search" method="get" class="search-form" action="https://www.royozaki.net/">
+				<label>
+					<span class="screen-reader-text">検索:</span>
+					<input type="search" class="search-field" placeholder="検索 &hellip;" value="" name="s" />
+				</label>
+				<input type="submit" class="search-submit" value="検索" />
+			</form>														</div><!-- .drawer-content-inner -->
+						</div><!-- .drawer-content -->
+					</div><!-- .drawer-nav -->
+				</nav><!-- #site-navigation -->
+							</div><!-- .site-top-table -->
+		</div><!-- .site-top -->
+
+		
+		
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content">
+
+
+<div id="primary" class="content-area">
+	<main id="main" class="site-main">
+
+	
+		
+<div class="post-full post-full-summary">
+	<article id="post-1241" class="post-1241 post type-post status-publish format-standard hentry category-tech tag-centos ja">
+		<header class="entry-header">
+			<div class="entry-float">
+									<div class="entry-meta">
+		<span class="posted-on">
+		<a href="https://www.royozaki.net/archives/1241" rel="bookmark"><time class="entry-date published updated" datetime="2021-02-02T11:20:21+09:00">2021年2月2日</time></a>		</span>
+	</div><!-- .entry-meta -->
+				</div><!-- .entry-float -->
+			<h1 class="entry-title">Linuxサーバー調査コマンド</h1>
+		</header><!-- .entry-header -->
+		<div class="entry-content">
+			
+<p>インフラエンジニアとして仕事をしていると、お客さんのオンプレサーバーについて、もう担当者が辞めてしまってどういう状態か何が動いているのかわからない、とりあえず見てみてと言われることがあります。<br>そういった時に、どんなサーバーなのかの調査に使えそうなコマンドをメモしておきます。</p>
+
+
+
+<h2>Hostname</h2>
+
+
+
+<pre class="wp-block-preformatted">$ hostname</pre>
+
+
+
+<h2>OS</h2>
+
+
+
+<pre class="wp-block-preformatted">$ cat /etc/centos-release
+CentOS Linux release 7.8.2003 (Core)</pre>
+
+
+
+<h2>CPU</h2>
+
+
+
+<p>physical id * core idが物理コア数</p>
+
+
+
+<pre class="wp-block-preformatted">$ top
+1でコア毎の使用量
+$ cat /proc/cpuinfo | grep 'physical id' | uniq
+$ cat /proc/cpuinfo | grep 'core id' | sort -u</pre>
+
+
+
+<h2>MEMORY</h2>
+
+
+
+<pre class="wp-block-preformatted">$ free -th
+$ cat /proc/meminfo | head
+$ top
+Shift + mでメモリ使用量順</pre>
+
+
+
+<h2>DISK</h2>
+
+
+
+<pre class="wp-block-preformatted">$ df -h</pre>
+
+
+
+<h2>DIRECTORY SIZE</h2>
+
+
+
+<pre class="wp-block-preformatted">$ du -sh /*</pre>
+
+
+
+<h2>MOUNT</h2>
+
+
+
+<pre class="wp-block-preformatted">$ cat /etc/fstab</pre>
+
+
+
+<h2>NETWORK</h2>
+
+
+
+<pre class="wp-block-preformatted">$ ip a
+$ nmcli device
+$ nmcli device show enp0s3</pre>
+
+
+
+<h2>ROUTE TABLE</h2>
+
+
+
+<pre class="wp-block-preformatted">$ route -n
+or
+$ ip route show</pre>
+
+
+
+<h2>HOSTS</h2>
+
+
+
+<pre class="wp-block-preformatted">$ cat /etc/hosts</pre>
+
+
+
+<h2>DNS</h2>
+
+
+
+<pre class="wp-block-preformatted">$ cat /etc/resolv.conf</pre>
+
+
+
+<h2>PORTs</h2>
+
+
+
+<pre class="wp-block-preformatted">$ sudo netstat -anp | grep "ESTABLISHED"
+$ sudo netstat -anp | grep "LISTEN"
+netstatない場合
+$ sudo ss -t4
+$ sudo ss -ltp</pre>
+
+
+
+<h2>FIREWALL</h2>
+
+
+
+<pre class="wp-block-preformatted">$ sudo firewall-cmd --list-all-zones</pre>
+
+
+
+<h2>CRONTAB</h2>
+
+
+
+<pre class="wp-block-preformatted">$ sudo crontab -l</pre>
+
+
+
+<h2>ACTIVE SERVICES</h2>
+
+
+
+<pre class="wp-block-preformatted"># systemctl list-units --type=service</pre>
+
+
+
+<h2>INSTALLED MW</h2>
+
+
+
+<pre class="wp-block-preformatted">$ yum list installed</pre>
+
+
+
+<p>一旦、こんなもんでしょうかね。まだまだペーペーなインフラエンジニアだと、いちいち調べながらじゃないとコマンド打てないんですよね。障害発生時にはスピードが重要だと思うので、頭に叩き込んでおかないと。</p>
+
+
+
+<!-- <p>参考書籍：</p> -->
+
+
+
+<!--
+<table cellpadding="0" cellspacing="0" border="0" style=" border-style: none; width:300px;"><tr style="border-style:none;"><td style="vertical-align:top; border-style:none; padding:10px; width:140px;"><a href="https://px.a8.net/svt/ejp?a8mat=3B7C16+LGDU+249K+BWGDT&#038;a8ejpredirect=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2F4774135666%2F%3Ftag%3Da8-affi-303272-22" rel="nofollow"><img border="0" alt="" data-src="https://m.media-amazon.com/images/I/51uK4ACymiL._SS160_.jpg" class="lazyload" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" /><noscript><img border="0" alt="" src="https://m.media-amazon.com/images/I/51uK4ACymiL._SS160_.jpg" /></noscript></a></td><td style="font-size:12px; vertical-align:middle; border-style:none; padding:10px;"><p style="padding:0; margin:0;"><a href="https://px.a8.net/svt/ejp?a8mat=3B7C16+LGDU+249K+BWGDT&#038;a8ejpredirect=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2F4774135666%2F%3Ftag%3Da8-affi-303272-22" rel="nofollow">[24時間365日] サーバ/インフラを支える技術 ~スケーラビリティ、ハイパフォーマンス、省力運用 (WEB DB PRESS plusシリーズ)</a></p></td></tr></table>
+<img border="0" width="1" height="1"  alt="" data-src="https://www16.a8.net/0.gif?a8mat=3B7C16+LGDU+249K+BWGDT" class="lazyload" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><noscript><img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=3B7C16+LGDU+249K+BWGDT" alt=""></noscript>
+
+
+
+<table cellpadding="0" cellspacing="0" border="0" style=" border-style: none; width:300px;"><tr style="border-style:none;"><td style="vertical-align:top; border-style:none; padding:10px; width:140px;"><a href="https://px.a8.net/svt/ejp?a8mat=3B7C16+LGDU+249K+BWGDT&#038;a8ejpredirect=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB00XKU53U4%2F%3Ftag%3Da8-affi-303272-22" rel="nofollow"><img border="0" alt="" data-src="https://m.media-amazon.com/images/I/41TKGiiDLPL._SS160_.jpg" class="lazyload" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" /><noscript><img border="0" alt="" src="https://m.media-amazon.com/images/I/41TKGiiDLPL._SS160_.jpg" /></noscript></a></td><td style="font-size:12px; vertical-align:middle; border-style:none; padding:10px;"><p style="padding:0; margin:0;"><a href="https://px.a8.net/svt/ejp?a8mat=3B7C16+LGDU+249K+BWGDT&#038;a8ejpredirect=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB00XKU53U4%2F%3Ftag%3Da8-affi-303272-22" rel="nofollow">シェルプログラミング実用テクニック</a></p></td></tr></table>
+<img border="0" width="1" height="1"  alt="" data-src="https://www18.a8.net/0.gif?a8mat=3B7C16+LGDU+249K+BWGDT" class="lazyload" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><noscript><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=3B7C16+LGDU+249K+BWGDT" alt=""></noscript>
+-->
+<!--<div class='sfsi_Sicons' style='width: 100%; display: inline-block; vertical-align: middle; text-align:left'><div style='margin:0px 8px 0px 0px; line-height: 24px'><span>Please share this page:</span></div><div class='sfsi_socialwpr'><div class='sf_fb_share sf_icon' style='text-align:left;vertical-align: middle;'><a  target='_blank' href='https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.royozaki.net%2Farchives%2F1241' style='display:inline-block;'  > <img   data-pin-nopin='true' width='auto' height='auto' alt='fb-share-icon' title='Facebook Share' data-src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/fbshare_bck.png' class='sfsi_wicon lazyload' src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' /><noscript><img class='sfsi_wicon'  data-pin-nopin='true' width='auto' height='auto' alt='fb-share-icon' title='Facebook Share' src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/fbshare_bck.png'  /></noscript></a></div><div class='sf_twiter sf_icon' style='display: inline-block;vertical-align: middle;width: auto;margin-left: 7px;'>
+						<a target='_blank' href='https://twitter.com/intent/tweet?text=Linux%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%AA%BF%E6%9F%BB%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89+https://www.royozaki.net/archives/1241'style='display:inline-block' >
+							<img data-pin-nopin= true width='auto'   alt='Tweet' title='Tweet'  data-src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/en_US_Tweet.svg' class='sfsi_wicon lazyload' src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='><noscript><img data-pin-nopin= true width='auto' class='sfsi_wicon' src='https://www.royozaki.net/wp-content/plugins/ultimate-social-media-icons/images/visit_icons/en_US_Tweet.svg' alt='Tweet' title='Tweet' ></noscript>
+						</a>
+					</div></div></div>					</div>--><!-- .entry-content -->
+			<footer class="entry-footer">
+		<div class="entry-footer-meta">
+			<div class="cat-links">
+				<a href="https://www.royozaki.net/archives/category/tech" rel="category tag">Tech</a>			</div>
+						<div class="tags-links">
+				<a href="https://www.royozaki.net/archives/tag/centos" rel="tag">centos</a>			</div>
+					</div>
+	</footer><!-- .entry-footer -->
+				<div class="author-profile">
+		<div class="author-profile-avatar">
+			<img alt=''  data-srcset='https://secure.gravatar.com/avatar/8fa3b42c6f42fa25ff118718f40322f3?s=150&#038;d=mm&#038;r=g 2x'  height='75' width='75' data-src='https://secure.gravatar.com/avatar/8fa3b42c6f42fa25ff118718f40322f3?s=75&#038;d=mm&#038;r=g' class='avatar avatar-75 photo lazyload' src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' /><noscript><img alt='' src='https://secure.gravatar.com/avatar/8fa3b42c6f42fa25ff118718f40322f3?s=75&#038;d=mm&#038;r=g' srcset='https://secure.gravatar.com/avatar/8fa3b42c6f42fa25ff118718f40322f3?s=150&#038;d=mm&#038;r=g 2x' class='avatar avatar-75 photo' height='75' width='75' /></noscript>		</div><!-- .author-profile-avatar -->
+		<div class="author-profile-meta">
+			<div class="author-profile-name"><strong><a class="author-profile-description-link" href="https://www.royozaki.net/archives/author/ozaki" rel="author">PAPA</a></strong></div>
+		</div><!-- .author-profile-meta -->
+		<div class="author-profile-description">
+					</div><!-- .author-profile-description -->
+	</div><!-- .author-profile -->
+	
+	</article><!-- #post-## -->
+</div><!-- .post-full -->
+
+	<nav class="navigation post-navigation">
+		<h2 class="screen-reader-text">投稿ナビゲーション</h2>
+		<div class="nav-links">
+			<div class="nav-previous"><div class="post-nav-title">古い投稿</div><a href="https://www.royozaki.net/archives/1202" rel="prev">2020年暮から2021年初、コロナ禍の生活</a></div><div class="nav-next"><div class="post-nav-title">新しい投稿</div><a href="https://www.royozaki.net/archives/1249" rel="next">Cost Explorerの「EC2 その他」 ってなんなん？</a></div>		</div><!-- .nav-links -->
+	</nav><!-- .post-navigation -->
+	
+
+		
+	
+	</main><!-- #main -->
+</div><!-- #primary -->
+
+
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+
+		
+		<div class="site-bottom">
+			<div class="site-bottom-table">
+				<nav id="footer-social-link" class="footer-social-link social-link">
+									<div class="menu-menu2-container"><ul id="menu-menu2" class="menu"><li id="menu-item-1052" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1052"><a href="https://twitter.com/OzakiRoy"><span class="screen-reader-text">Twitter</span></a></li>
+<li id="menu-item-1603" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1603"><a href="https://www.instagram.com/ryoya.ozaki/"><span class="screen-reader-text">instagram</span></a></li>
+<li id="menu-item-1053" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1053"><a href="https://www.facebook.com/ryoya.ozaki"><span class="screen-reader-text">facebook</span></a></li>
+</ul></div>								</nav><!-- #footer-social-link -->
+
+				<div class="site-info">
+					<div class="site-credit">
+						<p>©️　2022　Roy Ozaki </p>			
+					</div><!-- .site-credit -->
+				</div><!-- .site-info -->
+			</div><!-- .site-bottom-table -->
+		</div><!-- .site-bottom -->
+
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+
+<script type='text/javascript' src='https://tech.royozaki.net/tech/wp-content/themes/write/js/functions.js?ver=20190226' id='write-functions-js'></script>
+
+</body>
+</html>
+<!-- Hummingbird cache file was created in 0.18360686302185 seconds, on 02-09-22 3:44:20 -->

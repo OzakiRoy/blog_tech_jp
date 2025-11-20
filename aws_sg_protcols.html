@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AWSセキュリティグループの“HTTPプロトコル”は実体何？TCP指定と何が違うのか調べてみた。">
+  <meta name="keywords" content="aws, SecurityGroup, セキュリティグループ, TCP, HTTP, 内部, 構造, 通信, 動き, 仕組み, 解説, メモ, 調査">
+  <meta name="author" content="ROY OZAKI">
+  <title>AWSセキュリティグループの“HTTPプロトコル”は実体何？TCP指定と何が違うのか調べてみた</title>
+  <!-- OGP (Open Graph Protocol) for X/Twitter etc -->
+  <meta property="og:title" content="AWSセキュリティグループの“HTTPプロトコル”は実体何？" />
+  <meta property="og:description" content="AWSセキュリティグループの“HTTPプロトコル”は実体何？TCP指定と何が違うのか調べてみた。" />
+  <meta property="og:image" content="https://tech.royozaki.net/tech/jp/aws_http_vs_tcp_header_orange.png" />
+  <meta property="og:url" content="https://tech.royozaki.net/tech/jp/aws_sg_protcols.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google's supporting meta tags below -->
+  <meta name="description" content="AWSセキュリティグループの“HTTPプロトコル”は実体何？TCP指定と何が違うのか調べてみた。" />
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Adsense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6593327951155350" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKS9L511D0"></script>
+  <script>
+        window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('confiTKS9L511D0');
+  </script>
+  <style>
+    body {
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      background-color: #0f111a;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .header-image {
+      width: 100%;
+     max-width: 1200px;
+      height: auto;
+      max-height: 400px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem;
+      background-color: #1a1c29;
+      border-left: 6px solid #ff9900;
+      box-shadow: 0 0 20px rgba(255, 153, 0, 0.2);
+    }
+
+    h1, h2 {
+      color: #ff9900;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.4em;
+      border-bottom: 1px dashed #ff9900;
+      padding-bottom: 0.2em;
+    }
+
+    p, ul {
+      font-size: 1em;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: #13141f;
+    }
+
+    th, td {
+      border: 1px solid #ff9900;
+      padding: 0.75em;
+    }
+
+    th {
+      background-color: #ff9900;
+      color: #000;
+    }
+
+    code, pre {
+      background: #111318;
+      color: #ff9900;
+      padding: 1em;
+      border-radius: 5px;
+      display: block;
+      overflow-x: auto;
+      font-size: 0.95em;
+      margin-top: 1em;
+    }
+
+    .note {
+      background-color: #20252e;
+      border-left: 5px solid #ffeb3b;
+      padding: 1em;
+      margin: 1.5em 0;
+      color: #fff9c4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./aws_http_vs_tcp_header_orange.png" alt="AWSとHTTPプロトコル" class="header-image" />
+  </header>
+  <main>
+    <h1>AWSセキュリティグループの“HTTPプロトコル”は実体何？<br>TCP指定と何が違うのか調べてみた</h1>
+
+    <h2>はじめに</h2>
+    <p>AWSでセキュリティグループを設定する際、「HTTP」や「HTTPS」といったプロトコル名を指定できます。ネットワークに慣れている方なら「これってTCP:80とか443ってことでは？」と気づくでしょう。</p>
+    <p>今回は、ふと「HTTPプロトコルを指定する意味って何？TCPでよくない？」と思ったので、動作を検証しつつ整理してみました。</p>
+
+    <h2>セキュリティグループで選べる「プロトコル」</h2>
+    <p>セキュリティグループのルール作成画面で表示されるプロトコルの一例：</p>
+    <ul>
+      <li>HTTP</li>
+      <li>HTTPS</li>
+      <li>SSH</li>
+      <li>RDP</li>
+      <li>カスタムTCP / UDP / ICMP</li>
+    </ul>
+    <p>たとえば「HTTP」を選ぶと、以下の設定が自動で適用されます：</p>
+    <table>
+      <tr><th>項目</th><th>値</th></tr>
+      <tr><td>プロトコル</td><td>TCP</td></tr>
+      <tr><td>ポート範囲</td><td>80</td></tr>
+    </table>
+
+    <h2>実体は単なるショートカット</h2>
+    <p>実際には、HTTPというラベルは <strong>TCP:80 を示すテンプレート</strong> にすぎません。AWS CLIなどで確認しても、内部では以下のように扱われています。</p>
+    <pre><code>{
+  "IpProtocol": "tcp",
+  "FromPort": 80,
+  "ToPort": 80,
+  "IpRanges": [{ "CidrIp": "0.0.0.0/0" }]
+}</code></pre>
+
+    <h2>TCP指定との違いは？</h2>
+    <p>マネジメントコンソールで「HTTP」を選んだときと「カスタムTCP」でポート80を入力した場合の比較です：</p>
+    <table>
+      <tr>
+        <th>項目</th>
+        <th>HTTP指定</th>
+        <th>カスタムTCP指定（ポート80）</th>
+      </tr>
+      <tr><td>プロトコル</td><td>TCP</td><td>TCP</td></tr>
+      <tr><td>ポート範囲</td><td>80</td><td>80</td></tr>
+      <tr><td>挙動</td><td>同じ</td><td>同じ</td></tr>
+      <tr><td>UI表示</td><td>HTTP</td><td>カスタムTCP</td></tr>
+    </table>
+
+    <h2>なぜ“HTTP”という選択肢があるのか？</h2>
+    <ul>
+      <li>初心者でも目的のポートを選びやすくする</li>
+      <li>TerraformやCloudFormationで読みやすくなる</li>
+      <li>意図が明示でき、設定の共有・保守に優れる</li>
+    </ul>
+
+    <h2>まとめ</h2>
+    <p>セキュリティグループの「HTTP」や「HTTPS」といったプロトコル指定は、実際には単なるTCPポート番号のテンプレートにすぎません。<br>
+    挙動に差はなく、<strong>TCP:80</strong> と明示するのと完全に同じです。</p>
+
+    <h2>おまけ：個人的な考察</h2>
+    <div class="note">
+      HTTPってアプリケーション層（L7）のプロトコルですよね。セキュリティグループはL4制御。なのに“HTTP”っていう選択肢が出てくるのって、よく考えると面白い仕様です（笑）<br>
+      UIの親切設計と実装のシンプルさが、絶妙にバランスしてる好例かもしれません。
+    </div>
+  </main>
+  <div>
+    <div class="site-title"><a href="https://tech.royozaki.net/tech/jp/" rel="home">TECH BLOG BY OZAKI</a></div>
+  </div>
+  <footer>
+    <p>&copy; 2025 ROY OZAKI. All rights reserved.</p>
+  </footer>
+</body>
+</html>
